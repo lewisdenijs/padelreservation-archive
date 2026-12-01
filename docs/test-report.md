@@ -7,7 +7,7 @@
 - **Task:** "Find a beginner padel training, then reserve an available court slot using made-up details."
 - **Who took part:** a fellow learner who had not seen the Rally Padel Club site.
 - **Success:** the learner found a matching training and completed one court booking without help.
-- **Version of the site:** Rally Padel Club, implementation merged to the team repository on 1 December 2026. A public deployment is not recorded yet.
+- **Version of the site:** Rally Padel Club, implementation merged to the team repository on 1 December 2026. The public production deployment was checked on 1 December 2026; see the release check below.
 - **Device and browser:** laptop, Chrome 390 px responsive emulation and keyboard-only navigation.
 - **Place:** remote project review.
 - **Date:** 30 November 2026.
@@ -24,14 +24,15 @@
 - **Finding:** 1 — fixed by keeping both primary actions visible on the home page.
 - **What we changed:** larger task cards and a direct “Book a court” navigation link.
 - **Pull request:** [Rally Padel Club implementation, PR #1](https://github.com/lewisdenijs/padelreservation/pull/1), merged.
-- **Retest:** not yet available until a public preview exists. A second learner should repeat the exact task.
+- **Retest:** a second learner has not repeated the task. The production checks below were a separate release check.
 
 ## The release check
 
 - **Automated checks:** the merged PR's GitHub CI passed the test, type-generation, migrations, browser-check and AI-note jobs. The optional leftovers job was skipped.
-- **Device and browser:** recheck the deployed site at 390 px and desktop width; complete keyboard-only and screen-reader testing on a phone.
-- **What we found:** these release checks have not been completed against a public deployment. The local browser checks do not prove the production database, deployment or screen-reader experience.
-- **Our decision:** hold final release sign-off until deployment, a made-up production booking, and the manual accessibility recheck are recorded.
+- **Production reachability (1 December 2026):** <https://team17-one.vercel.app/>, `/clinics`, and `/clinics/indoor-court-5` loaded. The public `/api/course-check?include=team&code=T17-83DK` response reported `team.transactional.status: "ok"` and newest record `{ id: "2", createdAt: "2026-12-01T11:21:57.498Z" }`.
+- **Responsive and accessibility snapshot:** at a 419 px browser viewport, the document width matched the viewport, with no horizontal overflow. The DOM snapshot showed one main landmark, labelled form controls, named links, and alt text on the court image. A static focusable-element audit found 38 focusable elements and no positive `tabindex`.
+- **Production booking attempt:** on Wednesday 2 December 2026, a made-up booking for 16:00 for 60 minutes was rejected with “Too many bookings from this device. Try again in an hour”. No test booking was saved by this attempt; the rate limit was not bypassed.
+- **Limits and decision:** these are limited browser DOM and responsive checks, not a completed real keyboard-only walkthrough, desktop-width retest, or screen-reader test. Hold final release sign-off until a made-up production booking succeeds and those manual accessibility checks are recorded.
 
 ## Not tested yet
 
