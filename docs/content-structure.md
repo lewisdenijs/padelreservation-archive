@@ -7,7 +7,7 @@
 | Content | User question | Source | Kept up to date by | Pages | Status |
 | --- | --- | --- | --- | --- | --- |
 | Court name, environment and description | Which court should I book? | Rally Padel Club's fictional court plan | remipop, Content model and data | Court list and court page | checked |
-| Court hours and date-specific availability | Which duration and start time can I reserve? | Shared daily court hours, generated TimeSlot and Booking records, and training schedule conflicts | thomas-aeck, Transactional task | Court page | Current pages use shared daily hours; per-court hours in Clinics records are not reflected in availability and need team review |
+| Court hours and date-specific availability | Which duration and start time can I reserve? | Per-court clinic hours, generated TimeSlot and Booking records, and training schedule conflicts | thomas-aeck, Transactional task | Court page | checked; public pages use the clinic record's start and end times |
 | Training schedule, level, price and group size | Which training fits my level and schedule? | Team-produced coaching plan | TimonClicque, Informational task | Training list and detail | checked |
 | Training topics | What skill does this session develop? | Team-defined topic model | remipop, Content model and data | Training list and topic detail | checked |
 | Court options and prices | What is included or available at this court? | Rally Padel Club's fictional options list | remipop, Content model and data | Court detail | checked |
@@ -19,7 +19,7 @@
 | --- | --- |
 | Workshops (trainings) | title, slug, level, day, start/end/latest-end time, price, group size (maximum 4), summary, description, image, topics |
 | Topics | name, slug, description |
-| Clinics (padel courts) | name, slug, day, start/end time, summary. The public pages currently use shared daily hours instead of these per-court hours; confirm whether to wire up or remove the unused fields. |
+| Clinics (padel courts) | name, slug, day, start/end time, summary. Public pages and availability use the per-court start and end times. |
 | Time slots | court, start date/time and places; the court page creates 30-minute start times for the selected date |
 | Bookings | time slot, name, e-mail, duration (60 or 90 minutes), optional note, optional member and request ID. Availability is checked by overlapping booking intervals, not by sharing places in one slot. |
 | Training bookings | training, name, e-mail, participant count (maximum 4), session date; the result appears on the training page |
@@ -115,8 +115,8 @@ Non-counting pages: `/clinics/<slug>/booked`, `/privacy` and `/not-found`.
 
 Home, Trainings, Book a court, About, Contact.
 
-## Task steps
+## Each user task, step by step
 
 **Task 1 — book a court:** Home → Book a court → choose court and date → select a 60- or 90-minute duration and an available start time → enter made-up name and e-mail details and an optional note → submit → confirmation. A start time is unavailable when the chosen duration overlaps a booking or a scheduled training.
 
-**Task 2 — find and book a training:** Home → Trainings → apply a topic or level filter → open a training → review its schedule, level, price and topics → choose a future session and participant count → enter a name and e-mail → submit and read the result on the same page. A session accepts at most four participants. The training form currently lacks the made-up-data notice shown on the court form; confirm or correct this before handover.
+**Task 2 — find and book a training:** Home → Trainings → apply a topic or level filter → open a training → review its schedule, level, price and topics → choose a future session and participant count → enter a name and e-mail → submit and read the result on the same page. A session accepts at most four participants. The training form shows the same made-up-data notice as the court form.

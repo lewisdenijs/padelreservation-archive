@@ -21,13 +21,17 @@ The palette comes from the design tokens in `src/app/(site)/globals.css`: ink `#
 | Court | Court facts, availability and form stack | Court facts sit beside the booking section |
 | Contact | Facts and map stack | Reading width remains limited for comfortable text |
 
-## Principles
+## The principles we applied
 
 - Visibility of system status: each court start time shows whether it is available for the selected duration, already booked, or blocked by training.
 - Error prevention: unavailable court starts cannot be submitted, and invalid fields show next to the control.
 - Fitts's Law: large, full-width slot and submit targets are easy to use on phones.
 - Signifiers: unavailable court starts are labelled “Training”, “Already booked” or “Not available for this duration”, not indicated by colour alone.
 - Cognitive principles: the home page separates training discovery and court booking.
+
+## What makes it our own
+
+The site uses a fictional Rally Padel Club identity, green-tinted design tokens, a court-and-training task split, and one shared practice-project notice across booking surfaces.
 
 ## Forms and feedback
 
