@@ -16,7 +16,7 @@ function learnerAdditions(p: Payload) {
 // The example's workshops, topics and repairs only while the site has them (tests/setup/example.ts):
 // a copy without them (npm run remove-example) skips the tests about them.
 const collections = ['bookings', 'timeSlots', 'clinics', ...(EXAMPLE.workshops ? ['workshops', 'topics'] : []), ...(EXAMPLE.repairs ? ['repairs'] : []), 'pages']
-export const workshopData = { title: 'Test workshop', slug: 'test-workshop', level: 'beginner' as const, day: 'Tuesday' as const, startTime: '18:30', price: 15, groupSize: 6, summary: 'Test instance.' }
+export const workshopData = { title: 'Test workshop', slug: 'test-workshop', level: 'beginner' as const, day: 'Tuesday' as const, startTime: '18:30', price: 15, groupSize: 4, summary: 'Test instance.' }
 export const clinicData = { name: 'Test clinic', slug: 'test-clinic', day: 'Saturday' as const, startTime: '15:00', endTime: '17:00', summary: 'Test instance. Code K7Q2.' }
 
 describe('the content model', () => {
@@ -71,7 +71,7 @@ describe('the content model', () => {
     await p.create({ collection: 'workshops', data: workshopData })
     await expect(p.create({ collection: 'workshops', data: workshopData })).rejects.toThrow()
     await expect(p.create({ collection: 'workshops', data: { ...workshopData, slug: 'bad-reference', topics: [999999] } })).rejects.toThrow()
-    for (const data of [{ price: -1 }, { groupSize: 1.5 }, { groupSize: 0 }]) {
+    for (const data of [{ price: -1 }, { groupSize: 1.5 }, { groupSize: 0 }, { groupSize: 5 }]) {
       await expect(p.create({ collection: 'workshops', data: { ...workshopData, slug: 'bad-number', ...data } })).rejects.toThrow()
     }
     await expect(p.create({ collection: 'timeSlots', data: { clinic: 999999, startsAt: '2026-10-10T13:00:00Z', places: 2 } })).rejects.toThrow(/clinic no longer exists/)

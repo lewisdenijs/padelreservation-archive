@@ -26,7 +26,7 @@ export function WorkshopFilters({ topics, filters }: WorkshopFiltersProps) {
       // user sees them at once instead of the top of the page again. The filters still go in the
       // address before the #: /workshops?topic=…&level=…#results.
       action="/workshops#results"
-      aria-label="Filter the workshops"
+      aria-label="Filter the padel trainings"
       className="grid gap-5 rounded-panel bg-blue-tint p-5 sm:p-6 md:grid-cols-[1fr_1fr_auto] md:items-end"
     >
       <div className="grid gap-2">

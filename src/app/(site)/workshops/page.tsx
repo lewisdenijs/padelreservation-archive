@@ -43,10 +43,10 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   const { topic, level } = parseFilters(await searchParams)
   const found = await findWorkshops(topic, level)
   // The tab title names the filters and the count: a screen reader reads it out when the page opens.
-  let title = 'Workshops'
-  if (found.workshops.length === 0) title = 'No workshops match these filters'
+  let title = 'Padel trainings'
+  if (found.workshops.length === 0) title = 'No trainings match these filters'
   else if (topic || level) title = filterSummary(level, found.topic?.name ?? null, found.workshops.length)
-  return { title, description: 'Find a bicycle maintenance workshop by topic and level.' }
+  return { title, description: 'Find a padel training by topic and level.' }
 }
 
 export default async function WorkshopsPage({ searchParams }: Props) {
@@ -65,8 +65,8 @@ export default async function WorkshopsPage({ searchParams }: Props) {
         <TrackStep key={query} event="filter_used" once={query} props={{ topic: topic?.slug ?? '', level: filters.level ?? '' }} />
       )}
       <PageTitle
-        title="Workshops"
-        intro="Short maintenance workshops for your own bicycle, in small groups. Choose a topic and a level, or look through them all."
+        title="Padel trainings"
+        intro="Focused padel sessions in small groups. Choose a topic and level, or browse every training."
         tone="purple"
       />
       <div className="grid gap-block">
@@ -80,14 +80,14 @@ export default async function WorkshopsPage({ searchParams }: Props) {
               without a new page: a screen reader then reads out the changed line. */}
           <div role="status" className="grid gap-2">
             <h2 id="results-summary" className="text-2xl">
-              {workshops.length > 0 ? filterSummary(filters.level, topic?.name ?? null, workshops.length) : 'No workshops match these filters'}
+              {workshops.length > 0 ? filterSummary(filters.level, topic?.name ?? null, workshops.length) : 'No trainings match these filters'}
             </h2>
             {workshops.length === 0 && (
               <p className="max-w-(--container-reading)">
                 {filters.topic && !topic
                   ? `This site has no topic called "${filters.topic}". The link may be out of date. `
-                  : 'None of the workshops matches every filter you chose. '}
-                Choose another topic or level, or see all workshops.
+                  : 'None of the trainings matches every filter you chose. '}
+                Choose another topic or level, or see all trainings.
               </p>
             )}
           </div>

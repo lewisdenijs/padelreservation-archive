@@ -85,7 +85,7 @@ describe('collection access', () => {
     const examples: [CollectionSlug, number][] = []
     if (EXAMPLE.workshops) {
       const topic = await p.create({ collection: 'topics', data: { name: 'Test topic', slug: 'test-topic' }, ...options })
-      const workshop = await p.create({ collection: 'workshops', data: { title: 'Test workshop', slug: 'test-workshop', level: 'beginner', day: 'Tuesday', startTime: '18:30', price: 15, groupSize: 6, summary: 'Test instance.', topics: [topic.id] }, ...options })
+      const workshop = await p.create({ collection: 'workshops', data: { title: 'Test workshop', slug: 'test-workshop', level: 'beginner', day: 'Tuesday', startTime: '18:30', price: 15, groupSize: 4, summary: 'Test instance.', topics: [topic.id] }, ...options })
       examples.push(['workshops', workshop.id], ['topics', topic.id])
     }
     if (EXAMPLE.repairs) examples.push(['repairs', (await p.create({ collection: 'repairs', data: { name: 'Test repair', price: 5 }, ...options })).id])

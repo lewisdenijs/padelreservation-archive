@@ -52,7 +52,7 @@ const FACT_SHEET = {
     { title: 'Service a gear system', level: 'intermediate', day: 'Saturday', startTime: '13:00', endTime: null, latestEnd: '15:00', price: 25 },
     { title: 'True a wheel', level: 'intermediate', day: 'Thursday', startTime: '19:00', endTime: null, latestEnd: null, price: 25 },
   ],
-  groupSize: 6,
+  groupSize: 4,
   topics: [
     { name: 'Tyres and wheels', slug: 'tyres-and-wheels', workshops: ['Repair a puncture', 'True a wheel'] },
     { name: 'Brakes and gears', slug: 'brakes-and-gears', workshops: ['Adjust your brakes', 'Service a gear system'] },

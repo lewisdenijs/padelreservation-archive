@@ -38,6 +38,20 @@ export default async function ContactPage() {
           <dd className="min-w-0 [overflow-wrap:anywhere]">{facts.place}</dd>
         </dl>
       )}
+      <section aria-label="Map" className="grid gap-block">
+        <h2 className="text-2xl">Find Rally Padel Club</h2>
+        <iframe
+          title="Map: Rally Padel Club in Ghent"
+          src="https://www.openstreetmap.org/export/embed.html?bbox=3.7140%2C51.0470%2C3.7290%2C51.0585&layer=mapnik&marker=51.0527%2C3.7215"
+          loading="lazy"
+          className="h-80 w-full max-w-(--container-reading) rounded-frame border border-line"
+        />
+        <p>
+          <a href="https://www.openstreetmap.org/?mlat=51.0527&mlon=3.7215#map=16/51.0527/3.7215">
+            Open the map on its own page
+          </a>
+        </p>
+      </section>
     </PlainPage>
   )
 }

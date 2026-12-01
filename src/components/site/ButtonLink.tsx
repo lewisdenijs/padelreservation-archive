@@ -1,5 +1,5 @@
 // What this is: a link that looks like a button. Use it when the action takes the user to another
-// page ("Find a workshop"); use a real <Button> when it does something on this page (sends a form).
+// page ("Find a training"); use a real <Button> when it does something on this page (sends a form).
 // Screen readers then announce each one correctly, as a link or as a button.
 //
 // What to change for your own site: nothing here; the look comes from src/components/ui/button.tsx

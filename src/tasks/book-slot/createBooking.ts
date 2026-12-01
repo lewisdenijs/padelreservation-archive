@@ -8,17 +8,18 @@
 //   3. the same form sent twice (a double click, or a retry after a lost answer) saves one booking;
 //   4. the rate limit (guards.ts): at most 5 bookings an hour from one device. Only a send that got
 //      this far counts, so typing mistakes never use it up;
-//   5. the save, during which the places rule (capacity.ts) refuses a full slot.
+//   5. the save, during which the court availability and places rules refuse conflicts.
 import { APIError, ValidationError, type Payload } from 'payload'
 import type { Booking } from '@/payload-types'
 import { membersAreaOn } from '@/lib/membersArea'
 import { SLOT_GONE_MESSAGE } from '@/collections/Bookings'
 import { FULL_MESSAGE } from './capacity'
+import { COURT_BOOKED_MESSAGE, COURT_HOURS_MESSAGE, COURT_TRAINING_MESSAGE } from './courtAvailabilityHook'
 import { allowRequest, BOOKING_LIMIT, isTrapFilled } from './guards'
 
 // The fields a user fills in, as text. On any failure they go back to the form, so nothing is lost.
 // repairs: the ids of the repairs the user ticked (W6's repair choice); empty until W6.
-export type BookingValues = { timeSlot: string; name: string; email: string; note: string; repairs?: string[] }
+export type BookingValues = { timeSlot: string; name: string; email: string; note: string; duration: string; repairs?: string[] }
 export type BookingField = Exclude<keyof BookingValues, 'repairs'>
 
 export type BookingResult =
@@ -72,6 +73,7 @@ function readValues(formData: FormData): BookingValues {
     name: read(formData, 'name'),
     email: read(formData, 'email'),
     note: read(formData, 'note'),
+    duration: read(formData, 'duration') || '60',
     repairs: formData.getAll('repairs').map(String).filter((id) => /^\d+$/.test(id)),
   }
 }
@@ -121,6 +123,7 @@ async function check(values: BookingValues, clinicSlug: string, { payload, now }
   }
 
   if (values.note.length > 500) errors.note = 'The note can be at most 500 characters long.'
+  if (!['60', '90'].includes(values.duration)) errors.duration = 'Choose a court duration.'
 
   return errors
 }
@@ -212,6 +215,7 @@ async function checkAndSave(formData: FormData, context: BookingContext): Promis
         name: values.name,
         email: values.email,
         note: values.note || undefined,
+        duration: values.duration as '60' | '90',
         requestId,
         // The logged-in member, never anything the form sends: only with the members' area on.
         member: membersAreaOn() ? context.member : undefined,
@@ -230,6 +234,9 @@ async function checkAndSave(formData: FormData, context: BookingContext): Promis
     // The slot was full (or deleted) by the time of the save. timeSlot: '' so that no time stays
     // chosen; saveBooking.ts refreshes the page, so the slot then shows as Full.
     if (error instanceof APIError && (error.message === FULL_MESSAGE || error.message === SLOT_GONE_MESSAGE)) {
+      return { ok: false, message: error.message, field: 'timeSlot', errors: { timeSlot: error.message }, values: { ...values, timeSlot: '' } }
+    }
+    if (error instanceof APIError && [COURT_BOOKED_MESSAGE, COURT_HOURS_MESSAGE, COURT_TRAINING_MESSAGE].includes(error.message)) {
       return { ok: false, message: error.message, field: 'timeSlot', errors: { timeSlot: error.message }, values: { ...values, timeSlot: '' } }
     }
     // The database's own e-mail check refused the address (the check above should already have).

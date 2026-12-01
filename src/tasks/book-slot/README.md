@@ -1,8 +1,8 @@
 # Example task 2: book a clinic slot
 
-A user who wants their bicycle checked or repaired opens the **Repair clinic**, chooses a time slot
-that still has a place, gives a name and an e-mail address, and presses **Book this slot**. The
-booking is saved, and the confirmation page says so. A full slot cannot be booked.
+A user opens a padel court, chooses a date and a time that fits a 60- or 90-minute match, gives a
+name and an e-mail address, and presses **Book this slot**. The booking is saved, and the
+confirmation page says so. A court cannot be booked during a training session or another reservation.
 
 ## Where it lives
 
@@ -11,11 +11,12 @@ protect them:
 
 | File | What it does |
 |---|---|
-| `src/app/(site)/clinics/[slug]/page.tsx` | The clinic's page: the clinic, its prices, and the booking form with the time slots that have not started yet and their places left |
+| `src/app/(site)/clinics/[slug]/page.tsx` | The court's page: the court, its prices, a date picker, and the times still open that day |
 | `src/components/site/BookingForm.tsx` | The form: its fields, and W6's repair choice, ready to switch on |
 | `src/components/site/BookingSubmitButton.tsx`, `src/components/site/BookingProblem.tsx` | The form's button ("Saving your booking…" while it is sent), and the box that says what went wrong when it was not saved |
 | `src/tasks/book-slot/typedValues.ts` | What the user typed, read from the form when no answer came back, so nothing is lost |
-| `src/components/site/SlotPicker.tsx` | "Choose a time": one radio button per slot, with "2 places left", "1 place left" or "Full" |
+| `src/components/site/SlotPicker.tsx` | "Choose a time": one radio button per start time, with its availability for the selected duration |
+| `src/tasks/book-slot/courtAvailability.ts`, `courtAvailabilityHook.ts` | Brussels date/time handling and the server-side court, training and overlap checks |
 | `src/tasks/book-slot/saveBooking.ts` | The server function the form calls. It opens the confirmation page when the booking is saved |
 | `src/tasks/book-slot/createBooking.ts` | The checks and the save, in order (see below). Only the fields it names are saved |
 | `src/tasks/book-slot/capacity.ts` | The places rule: no booking in a full slot, also when an editor moves a booking in /admin |
@@ -24,7 +25,7 @@ protect them:
 | `src/tasks/book-slot/receipt.ts` | The signed confirmation link, so the confirmation shows this booking and only this one |
 | `src/app/(site)/clinics/[slug]/booked/page.tsx` | The confirmation page |
 | `src/app/(site)/clinics/[slug]/error.tsx` | The last safety net: "This page could not be shown", with Try again |
-| `tests/integration/booking.test.ts`, `booking-race.test.ts`, `tests/unit/book-slot.test.ts` | The tests |
+| `tests/site/court-availability.test.ts`, `court-booking.test.ts` | The date, training, duration and server-side conflict tests |
 
 ## What happens when a user presses "Book this slot"
 
@@ -43,10 +44,20 @@ protect them:
    up. The device's address is never stored: only a hash of it (a code that cannot be turned back),
    kept for an hour. The address comes from the `x-forwarded-for` header. Vercel sets that header
    itself, so there it is the user's real address; on other hosting a program could send its own.
-5. **The save, with the places rule.** `capacity.ts` locks the slot, counts its bookings and refuses
-   a full slot with "This slot is full. Choose another time." The lock makes two people who book the
-   last place at the same moment wait for each other, so only one of them gets it. The form then
-   comes back with no time chosen and every slot's places as they are now.
+5. **The save, with the availability rules.** The server locks the court, then checks the full booking
+   interval against existing reservations and that court's weekly training schedule. It refuses an
+   overlap with a clear message. The lock makes simultaneous bookings wait for each other, so two
+   overlapping reservations cannot both be saved. `capacity.ts` also keeps the time slot's existing
+   places rule.
+
+The page can show any future date. It creates that day's 30-minute start times between 08:00 and
+22:00 only when the page is opened; a unique court-and-start index makes repeated or simultaneous
+page loads reuse the same time slot. Choosing a date loads its times automatically; the button stays
+available as a fallback. Times and training weekdays are interpreted in Europe/Brussels, including
+daylight-saving changes. The weekly trainings are assigned to Indoor Courts 1–4 in
+`src/content/campus-cycle.ts`; a training without an end time blocks 90 minutes from its start. The
+page disables times that overlap a training or another booking for the selected duration, and the
+booking collection checks the same rules again while saving.
 
 When the server cannot be reached at all, the form says it cannot tell whether the booking was saved,
 and keeps everything typed: sending it again is safe (step 3).
@@ -55,7 +66,8 @@ Only after the booking is saved does the user see the confirmation: "Your bookin
 practice project: use made-up details; no one will contact you." Its address carries a signature, so a
 changed or made-up link shows "We can't show this booking confirmation." and nothing else.
 
-Bookings are private. The clinic page only counts them; it never shows a name or an e-mail address.
+Bookings are private. The clinic page reads only each booking's time and duration; it never shows a
+name or an e-mail address.
 
 **While you test your own copy** you may book more than 5 times in an hour and get "Too many bookings
 from this device." Wait an hour, or empty the `throttle` table in your laptop's (never the live)

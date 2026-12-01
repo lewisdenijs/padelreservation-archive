@@ -1,4 +1,4 @@
-// What this is: the small "Workshops ›" line above a detail page's title. It says which part of the
+// What this is: a breadcrumb above a detail page. It says which part of the
 // site the page belongs to and leads back there. Only the one real parent: a workshop with two topics
 // sits under neither topic, so the line never makes up a deeper path (Home › Topic › Workshop).
 //

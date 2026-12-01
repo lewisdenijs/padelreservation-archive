@@ -14,6 +14,7 @@ import { getPayload } from 'payload'
 import { signedInMember } from '@/lib/membersArea'
 import config from '@/payload.config'
 import { FULL_MESSAGE } from './capacity'
+import { COURT_BOOKED_MESSAGE, COURT_TRAINING_MESSAGE } from './courtAvailabilityHook'
 import { createBooking, SLOT_GONE_MESSAGE, STARTED_MESSAGE, type BookingResult } from './createBooking'
 import { clientKey } from './guards'
 import { bookingRef } from './receipt'
@@ -31,7 +32,8 @@ export async function saveBooking(_previous: BookingResult | null, formData: For
     // it is now ("Full", or gone from the list). Only for a clinic that exists: the slug comes from the
     // form, and anyone can change what a form sends.
     const slotChanged =
-      result.message === FULL_MESSAGE || result.message === SLOT_GONE_MESSAGE || result.errors?.timeSlot === STARTED_MESSAGE
+      result.message === FULL_MESSAGE || result.message === SLOT_GONE_MESSAGE || result.errors?.timeSlot === STARTED_MESSAGE ||
+      result.message === COURT_BOOKED_MESSAGE || result.message === COURT_TRAINING_MESSAGE
     if (slotChanged && (await payload.count({ collection: 'clinics', where: { slug: { equals: clinic } } })).totalDocs > 0) {
       revalidatePath(`/clinics/${encodeURIComponent(clinic)}`)
     }

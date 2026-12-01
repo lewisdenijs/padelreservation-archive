@@ -20,7 +20,7 @@ describe.runIf(process.env.CI_REAL_POSTGRES === '1')('database deletion restrict
       let values: unknown[]
       if (parent === 'topics') {
         const topic = await p.create({ collection: 'topics', data: { name: 'Test topic', slug: 'test-topic' } })
-        const workshop = await p.create({ collection: 'workshops', data: { title: 'Test workshop', slug: 'test-workshop', level: 'beginner', day: 'Tuesday', startTime: '18:30', price: 15, groupSize: 6, summary: 'Test instance.' } })
+        const workshop = await p.create({ collection: 'workshops', data: { title: 'Test workshop', slug: 'test-workshop', level: 'beginner', day: 'Tuesday', startTime: '18:30', price: 15, groupSize: 4, summary: 'Test instance.' } })
         id = topic.id
         insert = 'insert into workshops_rels (parent_id, path, topics_id) values ($1, $2, $3)'
         values = [workshop.id, 'topics', id]

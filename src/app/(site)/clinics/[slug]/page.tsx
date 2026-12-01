@@ -1,8 +1,8 @@
 // One clinic's page, /clinics/<slug>: example task 2, "book a clinic slot". It shows the clinic, its
-// prices, and the booking form with the time slots that have not started yet and their places left.
+// prices, and the booking form with the times still open on the selected date and their availability.
 // The checks and the save are in src/tasks/book-slot/ (see its README.md).
 //
-// Bookings are private: this page reads only HOW MANY bookings each slot has, never a name or an
+// Bookings are private: this page reads only each booking's time and duration, never its name or
 // e-mail address.
 import { randomUUID } from 'node:crypto'
 import type { Metadata } from 'next'
@@ -11,13 +11,30 @@ import { notFound } from 'next/navigation'
 import { getPayload } from 'payload'
 import { cache } from 'react'
 import { BookingForm } from '@/components/site/BookingForm'
-import { ButtonLink } from '@/components/site/ButtonLink'
+import { CourtDatePicker } from '@/components/site/CourtDatePicker'
 import { Notice } from '@/components/site/Notice'
 import { PageTitle } from '@/components/site/PageTitle'
 import { ParentLink } from '@/components/site/ParentLink'
-import { formatPrice, formatSlotTime, formatWhen, imageFrom } from '@/lib/format'
+import { formatPrice, formatSlotTime, imageFrom } from '@/lib/format'
 import { membersAreaOn, signedInMember } from '@/lib/membersArea'
 import config from '@/payload.config'
+import {
+  addCalendarDays,
+  brusselsDateAt,
+  brusselsDayBounds,
+  brusselsInstant,
+  COURT_CLOSE_TIME,
+  COURT_DURATIONS,
+  COURT_OPEN_TIME,
+  courtStartTimes,
+  intervalFor,
+  intervalsOverlap,
+  isBrusselsDate,
+  isWithinCourtHours,
+  trainingConflicts,
+  type CourtDuration,
+  type TrainingSchedule,
+} from '@/tasks/book-slot/courtAvailability'
 
 export const dynamic = 'force-dynamic'
 
@@ -25,7 +42,19 @@ export const dynamic = 'force-dynamic'
 // in /admin and put its file name here.
 const CLINIC_IMAGE = 'clinic-tools'
 
-type Props = { params: Promise<{ slug: string }> }
+type Props = { params: Promise<{ slug: string }>; searchParams?: Promise<{ date?: string | string[] }> }
+
+type BookedInterval = { start: Date; duration: CourtDuration }
+
+async function findTimeSlot(payload: Awaited<ReturnType<typeof getPayload>>, clinicId: number, startsAt: string) {
+  return (await payload.find({
+    collection: 'timeSlots',
+    where: { and: [{ clinic: { equals: clinicId } }, { startsAt: { equals: startsAt } }] },
+    depth: 0,
+    limit: 1,
+    joins: false,
+  })).docs[0]
+}
 
 // cache(): the page and its browser-tab title ask for the same record once per visit.
 const findClinic = cache(async (slug: string) => {
@@ -40,46 +69,108 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: clinic.name, description: clinic.summary }
 }
 
-export default async function ClinicPage({ params }: Props) {
+export default async function ClinicPage({ params, searchParams }: Props) {
   const clinic = await findClinic((await params).slug)
   // No clinic with this slug: the "not found" page, which explains and offers a way on.
   if (!clinic) notFound()
   const payload = await getPayload({ config })
 
-  // The clinic's time slots that have not started yet, earliest first. At most the next 100: the
-  // later ones appear here as the earlier ones pass.
-  const upcoming = await payload.find({
+  const today = brusselsDateAt(new Date())
+  const requestedDate = (await searchParams)?.date
+  const dateValue = Array.isArray(requestedDate) ? '' : requestedDate ?? ''
+  const selectedDate = isBrusselsDate(dateValue) && dateValue >= today ? dateValue : addCalendarDays(today, 1)
+  const { start: dateStart, end: dateEnd } = brusselsDayBounds(selectedDate)
+  const existingSlots = await payload.find({
     collection: 'timeSlots',
-    where: { clinic: { equals: clinic.id }, startsAt: { greater_than: new Date().toISOString() } },
+    where: {
+      and: [
+        { clinic: { equals: clinic.id } },
+        { startsAt: { greater_than_equal: dateStart.toISOString() } },
+        { startsAt: { less_than: dateEnd.toISOString() } },
+      ],
+    },
     sort: 'startsAt',
     depth: 0,
-    limit: 100,
+    limit: 1000,
     joins: false,
   })
-  // The bookings of those slots, in one question to the database. Bookings are private, so this
-  // server code reads them with overrideAccess: true, and `select` fetches only which slot each one is
-  // for: never a name or an e-mail address. (No slots: nothing to ask.)
-  const booked = upcoming.docs.length === 0 ? { docs: [] } : await payload.find({
+  const slotByStart = new Map(existingSlots.docs.map((slot) => [new Date(slot.startsAt).getTime(), slot]))
+  const now = new Date()
+  const slotDocs = []
+  for (const time of courtStartTimes()) {
+    const startsAt = brusselsInstant(selectedDate, time)
+    if (startsAt <= now) continue
+    const key = startsAt.getTime()
+    let slot = slotByStart.get(key)
+    if (!slot) {
+      try {
+        slot = await payload.create({
+          collection: 'timeSlots',
+          data: { clinic: clinic.id, startsAt: startsAt.toISOString(), places: 1 },
+          overrideAccess: true,
+        })
+      } catch (error) {
+        // The unique court-and-start index makes two page loads share one slot.
+        slot = await findTimeSlot(payload, clinic.id, startsAt.toISOString())
+        if (!slot) throw error
+      }
+      slotByStart.set(key, slot)
+    }
+    slotDocs.push({ ...slot, start: startsAt, time })
+  }
+
+  const allSlotsById = new Map(existingSlots.docs.map((slot) => [slot.id, new Date(slot.startsAt)]))
+  for (const slot of slotDocs) allSlotsById.set(slot.id, slot.start)
+  const allSlotIds = [...allSlotsById.keys()]
+  const bookings = allSlotIds.length === 0 ? { docs: [] } : await payload.find({
     collection: 'bookings',
-    where: { timeSlot: { in: upcoming.docs.map((slot) => slot.id) } },
-    select: { timeSlot: true },
+    where: { timeSlot: { in: allSlotIds } },
+    select: { timeSlot: true, duration: true },
     depth: 0,
     pagination: false,
     overrideAccess: true,
   })
-  // How many bookings each slot has: slot id -> number of bookings.
-  const taken = new Map<number, number>()
-  for (const booking of booked.docs) {
-    const slotId = booking.timeSlot as number
-    taken.set(slotId, (taken.get(slotId) ?? 0) + 1)
-  }
-  // For each slot: its time in words and how many places are left.
-  const slots = upcoming.docs.map((slot) => ({
-    id: slot.id,
-    label: formatSlotTime(slot.startsAt),
-    placesLeft: Math.max(0, slot.places - (taken.get(slot.id) ?? 0)),
-  }))
-  const allFull = slots.length > 0 && slots.every((slot) => slot.placesLeft === 0)
+  const bookedIntervals: BookedInterval[] = bookings.docs.flatMap((booking) => {
+    const slotId = typeof booking.timeSlot === 'object' && booking.timeSlot !== null ? booking.timeSlot.id : booking.timeSlot
+    const start = allSlotsById.get(slotId)
+    if (!start) return []
+    return [{ start, duration: booking.duration === '90' ? '90' : '60' }]
+  })
+  const trainingRecords = (await payload.find({
+    collection: 'workshops',
+    select: { slug: true, day: true, startTime: true, endTime: true, latestEnd: true },
+    depth: 0,
+    limit: 100,
+    pagination: false,
+  })).docs
+  const trainings: TrainingSchedule[] = trainingRecords.flatMap((workshop) =>
+    workshop.slug && workshop.day && workshop.startTime
+      ? [{ slug: workshop.slug, day: workshop.day, startTime: workshop.startTime, endTime: workshop.endTime, latestEnd: workshop.latestEnd }]
+      : [],
+  )
+  const slots = slotDocs.map((slot) => {
+    const availableDurations = COURT_DURATIONS.filter((duration) => {
+      if (!isWithinCourtHours(slot.start, duration)) return false
+      if (trainingConflicts(clinic.slug, selectedDate, slot.start, duration, trainings)) return false
+      const requested = intervalFor(slot.start, duration)
+      return bookedIntervals.every((booking) => !intervalsOverlap(requested, intervalFor(booking.start, booking.duration)))
+    })
+    const trainingDurations = COURT_DURATIONS.filter((duration) =>
+      trainingConflicts(clinic.slug, selectedDate, slot.start, duration, trainings),
+    )
+    const bookedDurations = COURT_DURATIONS.filter((duration) => {
+      const requested = intervalFor(slot.start, duration)
+      return bookedIntervals.some((booking) => intervalsOverlap(requested, intervalFor(booking.start, booking.duration)))
+    })
+    return {
+      id: slot.id,
+      label: formatSlotTime(slot.start),
+      placesLeft: availableDurations.length > 0 ? 1 : 0,
+      availableDurations,
+      trainingDurations,
+      bookedDurations,
+    }
+  })
 
   // The price list: every repair record, in the order editors added them.
   const repairs = (await payload.find({ collection: 'repairs', sort: 'createdAt', depth: 0, limit: 50 })).docs
@@ -95,10 +186,10 @@ export default async function ClinicPage({ params }: Props) {
 
   return (
     <article className="pb-6">
-      <ParentLink href="/clinics" label="Repair clinic" current={clinic.name} />
+      <ParentLink href="/clinics" label="Padel courts" current={clinic.name} />
       <PageTitle
         title={clinic.name}
-        intro="Choose a time, book it here, and bring your bicycle for a check or a repair."
+        intro="Choose an available time and reserve the court for your doubles match."
         image={imageFrom(picture)}
         className="mt-3 sm:mt-4"
       />
@@ -109,7 +200,7 @@ export default async function ClinicPage({ params }: Props) {
           <h2 id="facts" className="text-xl">At a glance</h2>
           <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2">
             <dt className="text-ink-soft">When</dt>
-            <dd className="font-semibold">{formatWhen(clinic)}</dd>
+            <dd className="font-semibold">{`Every day, ${COURT_OPEN_TIME}–${COURT_CLOSE_TIME}`}</dd>
             {facts.place && (
               <>
                 <dt className="text-ink-soft">Place</dt>
@@ -121,14 +212,14 @@ export default async function ClinicPage({ params }: Props) {
 
         <div className="grid content-start gap-block lg:col-start-1 lg:row-start-1">
           <section aria-labelledby="about" className="grid gap-3">
-            <h2 id="about" className="text-2xl">About the clinic</h2>
+            <h2 id="about" className="text-2xl">About the court</h2>
             <p className="max-w-(--container-reading)">{clinic.summary}</p>
             {/* W5: show the clinic's "What to bring" list here, the same way this page shows its prices below. */}
           </section>
 
           {repairs.length > 0 && (
             <section aria-labelledby="prices" className="grid gap-3">
-              <h2 id="prices" className="text-2xl">Prices</h2>
+              <h2 id="prices" className="text-2xl">Court options</h2>
               {/* Each repair's name and price come from its own record, so a price changed in /admin is
                   right here at once. A description shows only when the record has one. */}
               <ul className="grid max-w-(--container-reading) divide-y divide-line border-y border-line">
@@ -147,15 +238,10 @@ export default async function ClinicPage({ params }: Props) {
 
           <section aria-labelledby="book" className="framed grid gap-5 p-5 offset-coral sm:p-8">
             <h2 id="book" className="text-2xl">Book a time slot</h2>
+            <CourtDatePicker clinic={clinic.slug} today={today} selectedDate={selectedDate} />
             {slots.length === 0 ? (
               <Notice tone="warning" label="No times yet">
-                <p>There are no upcoming time slots yet. Check back soon.</p>
-              </Notice>
-            ) : allFull ? (
-              <Notice tone="warning" label="Fully booked">
-                <p className="font-semibold">Every time slot is full.</p>
-                <p>Check this page again later, or learn to do a repair yourself in a workshop.</p>
-                <ButtonLink href="/workshops" variant="secondary" className="mt-2 w-fit">Find a workshop</ButtonLink>
+                <p>No court times remain on this date. Choose another date to see its availability.</p>
               </Notice>
             ) : (
               // The time slots are shown inside the form, by SlotPicker (src/components/site/SlotPicker.tsx).

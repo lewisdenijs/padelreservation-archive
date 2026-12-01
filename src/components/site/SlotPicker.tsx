@@ -1,6 +1,6 @@
 // What this is: the "Choose a time" part of the booking form: one radio button per time slot, with
-// its date and time and how many places are left. A full slot stays in the list, so the user sees it
-// exists, but it cannot be chosen, and it says "Full" in words (not only in a colour).
+// its date and time and whether it is available for the chosen duration. A blocked time stays in the
+// list, so the user can see whether training or another booking makes it unavailable.
 //
 // How it shows the slots: `slots.map(...)` makes one list item per slot. Any list of records is shown
 // on a page this same way.
@@ -9,6 +9,7 @@
 import { FieldError } from '@/components/site/FieldError'
 import { placesLabel } from '@/lib/format'
 import { cn } from '@/lib/utils'
+import type { CourtDuration } from '@/tasks/book-slot/courtAvailability'
 
 // One time slot as the form needs it: worked out on the clinic page, from the slot and its bookings.
 export type SlotChoice = {
@@ -16,16 +17,20 @@ export type SlotChoice = {
   // "Saturday 10 October, 15:00", in Brussels time (formatSlotTime in src/lib/format.ts).
   label: string
   placesLeft: number
+  availableDurations?: CourtDuration[]
+  trainingDurations?: CourtDuration[]
+  bookedDurations?: CourtDuration[]
 }
 
 type SlotPickerProps = {
   slots: SlotChoice[]
+  duration?: CourtDuration
   // The slot chosen before the form came back with a problem, so the choice is kept.
   selected?: string
   error?: string
 }
 
-export function SlotPicker({ slots, selected, error }: SlotPickerProps) {
+export function SlotPicker({ slots, selected, error, duration = '60' }: SlotPickerProps) {
   return (
     // id="timeSlot": the error box's link to this group. It scrolls to the group with "Choose a time" at
     // the top (scroll-mt-6 keeps a little space above it). tabIndex -1 lets the link move the keyboard
@@ -37,7 +42,14 @@ export function SlotPicker({ slots, selected, error }: SlotPickerProps) {
       {error && <FieldError id="timeSlot-error">{error}</FieldError>}
       <ul className="grid gap-3 sm:grid-cols-2">
         {slots.map((slot) => {
-          const full = slot.placesLeft <= 0
+          const available = slot.availableDurations
+            ? slot.availableDurations.includes(duration)
+            : slot.placesLeft > 0
+          const unavailableLabel = slot.trainingDurations?.includes(duration)
+            ? 'Training'
+            : slot.bookedDurations?.includes(duration)
+              ? 'Already booked'
+              : 'Not available for this duration'
           return (
             <li key={slot.id} className="grid">
               <label
@@ -58,12 +70,14 @@ export function SlotPicker({ slots, selected, error }: SlotPickerProps) {
                   value={slot.id}
                   className="mt-1 size-5 shrink-0 accent-ink"
                   defaultChecked={selected === String(slot.id)}
-                  disabled={full}
+                  disabled={!available}
                   required
                 />
                 <span className="grid">
                   <span className="font-semibold">{slot.label}</span>
-                  <span className={full ? 'font-semibold' : 'text-ink-soft'}>{placesLabel(slot.placesLeft)}</span>
+                  <span className={!available ? 'font-semibold' : 'text-ink-soft'}>
+                    {slot.availableDurations ? (available ? 'Available' : unavailableLabel) : placesLabel(slot.placesLeft)}
+                  </span>
                 </span>
               </label>
             </li>

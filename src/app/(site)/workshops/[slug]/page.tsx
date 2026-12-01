@@ -18,8 +18,10 @@ import { ParentLink } from '@/components/site/ParentLink'
 import { TopicList } from '@/components/site/TopicList'
 import { Badge } from '@/components/ui/badge'
 import { formatPrice, formatWhen, imageFrom, levelLabel } from '@/lib/format'
+import { trainingCapacity } from '@/lib/trainingCapacity'
 import config from '@/payload.config'
 import { filterQuery, parseFilters, type SearchParams } from '@/tasks/find-workshop/filters'
+import { TrainingBookingForm } from './TrainingBookingForm'
 
 export const dynamic = 'force-dynamic'
 
@@ -56,7 +58,7 @@ export default async function WorkshopPage({ params, searchParams }: Props) {
 
   return (
     <article className="pb-6">
-      <ParentLink href={back} label="Workshops" current={workshop.title} />
+      <ParentLink href={back} label="Trainings" current={workshop.title} />
       <PageTitle
         title={workshop.title}
         intro={workshop.summary}
@@ -80,7 +82,7 @@ export default async function WorkshopPage({ params, searchParams }: Props) {
             <dt className="text-ink-soft">Price</dt>
             <dd className="font-semibold">{formatPrice(workshop.price)}</dd>
             <dt className="text-ink-soft">Group size</dt>
-            <dd className="font-semibold">{`At most ${workshop.groupSize} people`}</dd>
+            <dd className="font-semibold">{`At most ${trainingCapacity(workshop.groupSize)} people`}</dd>
             {facts.place && (
               <>
                 <dt className="text-ink-soft">Place</dt>
@@ -105,8 +107,17 @@ export default async function WorkshopPage({ params, searchParams }: Props) {
             </section>
           )}
           <TopicList topics={workshop.topics} />
+          <TrainingBookingForm
+            workshopSlug={workshop.slug}
+            workshopTitle={workshop.title}
+            day={workshop.day}
+            startTime={workshop.startTime}
+            endTime={workshop.endTime}
+            latestEnd={workshop.latestEnd}
+            groupSize={trainingCapacity(workshop.groupSize)}
+          />
           <ButtonLink href={back} variant="secondary" className="w-fit">
-            {filters.topic || filters.level ? 'Back to the filtered workshops' : 'Back to all workshops'}
+            {filters.topic || filters.level ? 'Back to filtered trainings' : 'Back to all trainings'}
           </ButtonLink>
         </div>
       </div>

@@ -15,7 +15,7 @@ export function brusselsTime(startsAt: string | Date | null | undefined): string
   return new Intl.DateTimeFormat('en-GB', { timeZone: SITE_TIME_ZONE, dateStyle: 'medium', timeStyle: 'short' }).format(date)
 }
 
-// One bookable half hour of a clinic.
+// One possible court-reservation start time.
 export const TimeSlots: CollectionConfig = {
   slug: 'timeSlots',
   admin: {
