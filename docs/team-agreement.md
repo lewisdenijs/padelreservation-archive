@@ -39,7 +39,13 @@ We merge our own pull request after reading the checks. Reviews are requested fo
 
 ## AI note: what I asked AI, and what I checked
 
-Every pull request includes this exact heading and explains both AI use and the preview check. “No AI used” is valid.
+I asked AI to close concrete hand-in source gaps, reconcile the D0–D7 evidence, and remove lint warnings. I checked the changes with lint, typecheck, the focused court availability tests, and `git diff --check`. The preview and production deployment checks remain separate and must be recorded in the pull request and handover.
+
+## Repository setup and external access
+
+This repository was not created from `buildingbetterwebsites/campuscycle-starter` with GitHub's
+"Use this template" action. The teacher's GitHub account is not a collaborator on this repository;
+invite the teacher under Settings → Collaborators and verify acceptance before hand-in.
 
 ## When someone stops contributing
 
