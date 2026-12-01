@@ -5,6 +5,8 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
+import { MADE_UP_DATA_NOTICE } from '@/content/campus-cycle'
+import { Notice } from '@/components/site/Notice'
 import { trainingCapacity } from '@/lib/trainingCapacity'
 import { bookTraining } from './trainingActions'
 
@@ -50,6 +52,9 @@ export function TrainingBookingForm({ workshopSlug, workshopTitle, day, startTim
         <form action={action} className="grid gap-5">
           <input type="hidden" name="workshop" value={workshopSlug} />
           {result && <p role="alert" className="rounded-frame bg-error-wash p-4">{result.message}</p>}
+          <Notice>
+            <p>{MADE_UP_DATA_NOTICE}</p>
+          </Notice>
 
           {sessions.length > 0 ? (
             <div className="grid gap-2">

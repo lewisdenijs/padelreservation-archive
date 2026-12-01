@@ -45,7 +45,11 @@ export const checkCourtAvailability: CollectionBeforeChangeHook = async ({ data,
 
   const start = new Date(slot.startsAt)
   const duration = durationOf(data.duration ?? originalDoc?.duration)
-  if (!isWithinCourtHours(start, duration)) throw new APIError(COURT_HOURS_MESSAGE, 400)
+  const openingTime = clinic.startTime || COURT_OPEN_TIME
+  const closingTime = clinic.endTime || COURT_CLOSE_TIME
+  if (!isWithinCourtHours(start, duration, openingTime, closingTime)) {
+    throw new APIError(`Choose a start time that fits the court hours, ${openingTime}–${closingTime}.`, 400)
+  }
 
   // Every booking on this court uses the same lock, so overlapping start times cannot race.
   await lockTimeSlot(req, clinicId, 'clinics')

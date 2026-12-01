@@ -67,4 +67,12 @@ describe('training and reservation intervals', () => {
     expect(isWithinCourtHours(brusselsInstant('2026-12-07', '21:00'), '90')).toBe(false)
     expect(isWithinCourtHours(brusselsInstant('2026-12-07', '20:30'), '90')).toBe(true)
   })
+
+  it('uses per-court opening and closing times instead of shared defaults', () => {
+    const starts = courtStartTimes('09:30', '18:30')
+    expect(starts[0]).toBe('09:30')
+    expect(starts.at(-1)).toBe('17:30')
+    expect(isWithinCourtHours(brusselsInstant('2026-12-07', '09:00'), '60', '09:30', '18:30')).toBe(false)
+    expect(isWithinCourtHours(brusselsInstant('2026-12-07', '17:30'), '60', '09:30', '18:30')).toBe(true)
+  })
 })

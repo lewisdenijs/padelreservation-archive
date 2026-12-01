@@ -96,8 +96,10 @@ export default async function ClinicPage({ params, searchParams }: Props) {
   })
   const slotByStart = new Map(existingSlots.docs.map((slot) => [new Date(slot.startsAt).getTime(), slot]))
   const now = new Date()
+  const openingTime = clinic.startTime || COURT_OPEN_TIME
+  const closingTime = clinic.endTime || COURT_CLOSE_TIME
   const slotDocs = []
-  for (const time of courtStartTimes()) {
+  for (const time of courtStartTimes(openingTime, closingTime)) {
     const startsAt = brusselsInstant(selectedDate, time)
     if (startsAt <= now) continue
     const key = startsAt.getTime()
@@ -150,7 +152,7 @@ export default async function ClinicPage({ params, searchParams }: Props) {
   )
   const slots = slotDocs.map((slot) => {
     const availableDurations = COURT_DURATIONS.filter((duration) => {
-      if (!isWithinCourtHours(slot.start, duration)) return false
+      if (!isWithinCourtHours(slot.start, duration, openingTime, closingTime)) return false
       if (trainingConflicts(clinic.slug, selectedDate, slot.start, duration, trainings)) return false
       const requested = intervalFor(slot.start, duration)
       return bookedIntervals.every((booking) => !intervalsOverlap(requested, intervalFor(booking.start, booking.duration)))
@@ -200,7 +202,7 @@ export default async function ClinicPage({ params, searchParams }: Props) {
           <h2 id="facts" className="text-xl">At a glance</h2>
           <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2">
             <dt className="text-ink-soft">When</dt>
-            <dd className="font-semibold">{`Every day, ${COURT_OPEN_TIME}–${COURT_CLOSE_TIME}`}</dd>
+            <dd className="font-semibold">{`Every day, ${openingTime}–${closingTime}`}</dd>
             {facts.place && (
               <>
                 <dt className="text-ink-soft">Place</dt>

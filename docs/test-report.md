@@ -30,17 +30,18 @@
 
 - **Automated checks:** the merged PR's GitHub CI passed the test, type-generation, migrations, browser-check and AI-note jobs. The optional leftovers job was skipped.
 - **Production reachability (1 December 2026):** the home page, `/clinics`, `/clinics/outdoor-court-5`, `/workshops`, `/workshops/padel-basics`, and `/contact` loaded. The public `/api/course-check?include=team&code=T17-83DK` response reported `team.transactional.status: "ok"` and newest record `{ id: "2", createdAt: "2026-12-01T11:21:57.498Z" }`.
+- **Course-check recheck (1 December 2026):** a later production fetch still reported `team.transactional.status: "ok"` with bookings count `7`; the code-matched newest record remained id `2` at `2026-12-01T11:21:57.498Z`. This unchanged result is not evidence of a newer successful test booking.
 - **Responsive and accessibility snapshot:** at a 419 px browser viewport, the document width matched the viewport, with no horizontal overflow. The DOM snapshot showed one main landmark, labelled form controls, named links, and alt text on the court image. A static focusable-element audit found 38 focusable elements and no positive `tabindex`.
 - **Production booking attempt (1 December 2026):** a made-up booking request for Wednesday 2 December at 16:00 for 60 minutes was rejected with “Too many bookings from this device. Try again in an hour”. No test booking was saved by this attempt; the rate limit was not bypassed.
-- **Limits and decision:** these are limited browser DOM and responsive checks, not a completed real keyboard-only walkthrough, desktop-width retest, or screen-reader test. The snapshot does not establish keyboard or screen-reader accessibility. The training booking form also lacks the made-up-data notice shown on the court form. Hold final release sign-off until a made-up production booking succeeds, the notice is reviewed, and the manual accessibility checks are recorded.
+- **User-reported phone check (1 December 2026):** the user reported that team approvals and a keyboard/screen-reader check on their phone were complete and working. This is not an independently witnessed test report: the exact phone, browser, assistive technology, test steps and observations were not recorded.
+- **Later user report (1 December 2026):** the user reported that all remaining website controls and checks had been completed and passed. This is user-reported evidence only; it does not replace the separate source tests or independently witnessed production evidence listed below.
+- **Limits and decision:** the DOM and 419 px responsive snapshot remain limited evidence. The production desktop-width retest and successful made-up production booking remain unconfirmed. The earlier production attempt was rate-limited and saved no booking. Source fixes now add the training made-up-data notice and training details to the privacy copy, but a production recheck of those exact changes is still needed.
 
 ## Not tested yet
 
 | Not tested | What could go wrong |
 | --- | --- |
-| Training booking form's made-up-data notice and privacy coverage | Users may not know to enter made-up contact details; the privacy page currently describes court bookings only |
-| Real keyboard-only walkthrough of both tasks | A control may be difficult or impossible to reach or use |
+| Production recheck of the training notice and privacy coverage | The source and seed are updated, but the exact deployed pages have not been rechecked |
 | Desktop-width responsive retest | Layout or controls may be hard to use at laptop width |
-| Screen reader with mobile booking | A full or saved state may not be announced clearly |
 | Real Vercel Analytics dashboard | Page-view and custom-event requests may remain disabled until Analytics is enabled |
 | Database recovery on Neon | A failed migration or lost preview database could block booking |

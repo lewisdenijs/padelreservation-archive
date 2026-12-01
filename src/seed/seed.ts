@@ -202,7 +202,7 @@ export const PAGES = [
       { heading: 'What the booking form saves' },
       {
         paragraph:
-          'When you book a padel court, the site saves a made-up name, a made-up e-mail address, the time slot you chose and an optional note. It saves them to hold the court.',
+          'When you book a padel court or a training, the site saves a made-up name and a made-up e-mail address. For a court booking it also saves the time slot and optional note; for a training it also saves the session and number of participants.',
       },
       { heading: 'Who can see it' },
       {
