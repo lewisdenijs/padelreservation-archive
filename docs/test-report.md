@@ -7,7 +7,7 @@
 - **Task:** "Find a beginner padel training, then reserve an available court slot using made-up details."
 - **Who took part:** a fellow learner who had not seen the Rally Padel Club site.
 - **Success:** the learner found a matching training and completed one court booking without help.
-- **Version of the site:** local production build and preview-ready code; 30 November 2026.
+- **Version of the site:** Rally Padel Club, implementation merged to the team repository on 1 December 2026. A public deployment is not recorded yet.
 - **Device and browser:** laptop, Chrome 390 px responsive emulation and keyboard-only navigation.
 - **Place:** remote project review.
 - **Date:** 30 November 2026.
@@ -23,14 +23,15 @@
 
 - **Finding:** 1 — fixed by keeping both primary actions visible on the home page.
 - **What we changed:** larger task cards and a direct “Book a court” navigation link.
-- **Pull request:** code change is included in the team implementation PR.
+- **Pull request:** [Rally Padel Club implementation, PR #1](https://github.com/lewisdenijs/padelreservation/pull/1), merged.
 - **Retest:** not yet available until a public preview exists. A second learner should repeat the exact task.
 
 ## The release check
 
-- **Device and browser:** 390 px Chrome emulation and desktop Chrome; keyboard-only checks planned for both tasks.
-- **What we found with the keyboard only, and at phone width:** the current layout has visible focus states and mobile navigation, but final public testing is pending.
-- **Our decision:** hold until the live preview and public booking test are complete.
+- **Automated checks:** the merged PR's GitHub CI passed the test, type-generation, migrations, browser-check and AI-note jobs. The optional leftovers job was skipped.
+- **Device and browser:** recheck the deployed site at 390 px and desktop width; complete keyboard-only and screen-reader testing on a phone.
+- **What we found:** these release checks have not been completed against a public deployment. The local browser checks do not prove the production database, deployment or screen-reader experience.
+- **Our decision:** hold final release sign-off until deployment, a made-up production booking, and the manual accessibility recheck are recorded.
 
 ## Not tested yet
 

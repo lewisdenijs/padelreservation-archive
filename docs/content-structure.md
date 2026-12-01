@@ -6,28 +6,84 @@
 
 | Content | User question | Source | Kept up to date by | Pages | Status |
 | --- | --- | --- | --- | --- | --- |
-| Court name, day and times | Where and when can we play? | Rally Padel Club fictional court plan | remipop, Content model and data | Court list and court page | checked |
-| Remaining places per slot | Is a court time still available? | TimeSlot and Booking records | thomas-aeck, Transactional task | Court page | checked |
-| Training day, level, price and description | Which training fits my level and schedule? | Team-produced coaching plan | TimonClicque, Informational task | Training list and detail | checked |
-| Training topics | What skill does this session develop? | Team-defined topic model | remipop, Content model and data | Training list and topic pages | checked |
+| Court name, type and opening hours | Which court should I book, and when is it open? | Rally Padel Club's fictional court plan | remipop, Content model and data | Court list and court page | checked |
+| Date-specific court availability | Is this court time still available? | Generated TimeSlot and Booking records, plus training schedule conflicts | thomas-aeck, Transactional task | Court page | checked |
+| Training schedule, level, price and group size | Which training fits my level and schedule? | Team-produced coaching plan | TimonClicque, Informational task | Training list and detail | checked |
+| Training topics | What skill does this session develop? | Team-defined topic model | remipop, Content model and data | Training list and topic detail | checked |
 | Public contact and location | Where and how do I ask for help? | Fictional club location details | Iben-Room, Research and testing | Contact and footer | checked |
 
 ## Content model
 
-| Collection | Fields |
+| Collection or global | Important fields |
 | --- | --- |
-| Trainings | title, slug, level, day, start time, end time, price, group size, summary, description, image |
+| Workshops (trainings) | title, slug, level, day, start/end time, price, group size (maximum 4), summary, description, image, topics |
 | Topics | name, slug, description |
-| Courts (Clinics) | name, slug, day, start and end time, summary; five indoor and five outdoor |
-| Time slots | room, start time, capacity |
-| Bookings | name, e-mail, slot, note |
-| Court extras | name, price, description |
+| Clinics (padel courts) | name, slug, day, opening hours, summary |
+| Time slots | court, start date/time, places |
+| Bookings | time slot, name, e-mail, duration (60 or 90 minutes), note; optional member and request ID |
+| Training bookings | training, name, e-mail, participant count (maximum 4), session date |
+| Media | image file and alternative text |
+| Site facts | club location, pricing rule and public contact details |
+| Pages | title, slug, introduction and rich-text body |
 
-Relations: Courts have many time slots (one-to-many); one booking belongs to one time slot (one-to-many); Trainings and Topics are many-to-many.
+```mermaid
+erDiagram
+  TOPIC }o--o{ WORKSHOP : categorizes
+  MEDIA o|--o{ WORKSHOP : illustrates
+  CLINIC ||--o{ TIME_SLOT : offers
+  TIME_SLOT ||--o{ BOOKING : receives
+  WORKSHOP ||--o{ TRAINING_BOOKING : receives
+  MEMBER o|--o{ BOOKING : optionally_makes
 
-**Many-to-many from both sides:** Trainings and Topics. `/workshops` shows training cards and topic filters; `/topics/<slug>` lists trainings for that topic. Each training page links back to its topic pages.
+  TOPIC {
+    string name
+    string slug
+    text description
+  }
+  WORKSHOP {
+    string title
+    string slug
+    string level
+    string day
+    string startTime
+    string endTime
+    number price
+    number groupSize
+  }
+  CLINIC {
+    string name
+    string slug
+    string day
+    string startTime
+    string endTime
+  }
+  TIME_SLOT {
+    datetime startsAt
+    number places
+  }
+  BOOKING {
+    string name
+    string email
+    string duration
+  }
+  TRAINING_BOOKING {
+    string name
+    string email
+    number participants
+    date sessionDate
+  }
+  MEMBER {
+    string email
+  }
+  MEDIA {
+    string alt
+  }
+```
 
-**Drawing:** `![Rally Padel Club content model](content-model.png)` will be replaced by an uploaded team diagram before hand-in.
+The diagram reflects the Payload collections. A court has many date-specific time slots; a time slot
+can have many booking records; a training can have many training bookings. Topics and workshops are
+many-to-many. A booking may optionally belong to a member when the members' area is enabled. The
+image relationship is optional; a media item can be reused by workshops.
 
 ## Sitemap
 
@@ -35,11 +91,11 @@ Relations: Courts have many time slots (one-to-many); one booking belongs to one
 | --- | --- | --- | --- |
 | Home | `/` | Explain both main tasks | Clinics and courts |
 | Trainings | `/workshops` | Filter trainings | Training detail |
-| Training detail | `/workshops/<slug>` | Explain one training | Topic pages |
+| Training detail | `/workshops/<slug>` | Explain and book a training | Topic detail and booking confirmation |
 | Topics | `/topics/<slug>` | Show trainings sharing a skill | Training details |
 | Courts | `/clinics` | Introduce court booking | Court detail |
-| Court detail | `/clinics/<slug>` | Show availability and booking form | Booking confirmation |
-| About | `/about` | Explain Rally Padel Club | Contact |
+| Court detail | `/clinics/<slug>` | Choose a date, duration and available court time | Booking confirmation |
+| About | `/about` (when published in Pages) | Explain Rally Padel Club | Contact |
 | Contact | `/contact` | Give contact details and map | External map |
 
 Non-counting pages: `/clinics/<slug>/booked`, `/privacy` and `/not-found`.
@@ -50,6 +106,6 @@ Home, Trainings, Book a court, About, Contact.
 
 ## Task steps
 
-**Task 1 — book a court:** Home → Book a court → choose court → choose an available slot → enter made-up name and e-mail → submit → confirmation. A full slot is unavailable and cannot be selected.
+**Task 1 — book a court:** Home → Book a court → choose court and date → select duration and an available time → enter made-up details → submit → confirmation. Unavailable times cannot be selected.
 
-**Task 2 — find a training:** Home → Trainings → apply topic or level filter → open a training → review schedule, price and linked topic.
+**Task 2 — find and book a training:** Home → Trainings → apply a topic or level filter → open a training → review its schedule and price → reserve places using made-up details. A session accepts at most four participants.
