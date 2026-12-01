@@ -6,8 +6,8 @@
 
 | Role | Member | Pair |
 | --- | --- | --- |
-| Releases and repository | remipop, lewisdenijs | Shared by remipop and lewisdenijs |
-| Content model and data | remipop | Alone |
+| Releases and repository |lewisdenijs | remipop |
+| Content model and data | remipop | lewisdenijs |
 | The informational task | TimonClicque | Iben-Room |
 | The transactional task | thomas-aeck | Warre7834 |
 | Design and accessibility | Warre7834 | thomas-aeck |
