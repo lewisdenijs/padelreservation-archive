@@ -4,14 +4,14 @@
 
 ## Live services
 
-- Live site: not deployed or recorded yet.
+- Live site: <https://team17-one.vercel.app/> (public reachability checked 1 December 2026).
 - Repository: [lewisdenijs/padelreservation](https://github.com/lewisdenijs/padelreservation); the initial implementation is in merged PR #1.
-- Vercel project name: `campuscycle-<your course name>`; the course checker reads this name, even though the GitHub repository is named `padelreservation`. Confirm the exact suffix in the course instructions.
-- Admin screen: `<live-site>/admin`.
+- Vercel project name: not verified.
+- Admin screen: <https://team17-one.vercel.app/admin> (login not tested).
 - GitHub owner: lewisdenijs.
-- Vercel owner: confirm with the team when the project is created.
-- Neon owner: confirm when the production database is connected.
-- Vercel Blob owner: confirm when image storage is connected.
+- Vercel owner: confirm with the team.
+- Neon owner: confirm with the team.
+- Vercel Blob owner: confirm with the team.
 
 ## Responsibility owners
 
@@ -31,12 +31,12 @@
 ## Left out, in priority order
 
 1. Public Vercel Analytics verification: until enabled, dashboard evidence is unavailable.
-2. Live court capacity tested in a production database: made-up bookings only should be used.
+2. Live court capacity tested in a production database: one made-up booking attempt was rate-limited and saved no test booking. Use made-up details only.
 3. Screen-reader retest on a phone: a full or saved state may need stronger announcements.
 4. Real member accounts and private booking history: no confirmed need was found.
 5. Payments and live reminders: excluded by course constraints.
 
-Deployment is not confirmed in this handover: there is no production URL or verified production booking recorded. A team member with access to Vercel should import `lewisdenijs/padelreservation`, set the project name above, connect a Neon database and Vercel Blob, deploy, test with made-up booking details, and then record the URL and deployment commit here. After deployment, check `/api/course-check?include=team&code=T17-83DK`; the team transactional status should be `ok` and its newest record should be present. Keep passwords, tokens and database URLs out of this document and the repository.
+Production checks on 1 December 2026 confirmed that the home page and `/clinics/indoor-court-5` load. `/api/course-check?include=team&code=T17-83DK` returned `team.transactional.status: "ok"` and newest record `{ id: "2", createdAt: "2026-12-01T11:21:57.498Z" }`. A made-up booking attempt for Wednesday 2 December at 16:00 for 60 minutes was rejected with “Too many bookings from this device. Try again in an hour”; that attempt saved no booking, and the rate limit was not bypassed. The exact Vercel project name and deployment commit have not been verified. See D6 for the limited responsive and accessibility evidence and the manual checks still needed. Keep passwords, tokens and database URLs out of this document and the repository.
 
 ## How you will know it works
 

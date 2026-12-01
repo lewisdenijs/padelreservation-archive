@@ -6,14 +6,14 @@
 
 | Role | Member | Pair |
 | --- | --- | --- |
-| Releases and repository | remipop | Alone: shared content model and releases |
-| Content model and data | remipop | Alone: shared content model and releases |
+| Releases and repository | remipop, lewisdenijs | Shared by remipop and lewisdenijs |
+| Content model and data | remipop | Alone |
 | The informational task | TimonClicque | Iben-Room |
 | The transactional task | thomas-aeck | Warre7834 |
 | Design and accessibility | Warre7834 | thomas-aeck |
 | Research and testing | Iben-Room | TimonClicque |
 
-This is the course default for a team of five: remipop holds both releases and repository and content model and data.
+The team has six members. remipop and lewisdenijs share Releases and repository; remipop holds Content model and data.
 
 ## How we communicate
 
