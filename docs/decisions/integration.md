@@ -2,31 +2,32 @@
 
 ## Question
 
-How should visitors find the fictional Rally Padel Club and receive a usable alternative to an embedded map?
+How should users find the fictional Rally Padel Club and get a route-planning alternative to an embedded map?
 
 ## Options considered
 
-- OpenStreetMap embed: a free public map with a direct external alternative.
+- OpenStreetMap embed: the current implementation provides a map with a direct external link; provider terms and privacy implications need checking.
 - Google Maps embed: familiar but dependent on provider terms and possible API limits.
 - Text address only: simplest, free and private, but less useful for route planning.
 
 ## Decision
 
-Use an OpenStreetMap embed on the Contact page plus a direct OpenStreetMap link.
+**Current implementation:** the Contact page contains an OpenStreetMap embed and a direct link to the map. The embed uses fixed coordinates in Ghent. This describes the deployed design, not verified team approval; confirm that the point and provider are acceptable before treating the choice as agreed.
 
 ## Why
 
-It is free for the course, needs no API key and gives an accessible text alternative. The team selected a fictional Ghent-area location consistent with the course context.
+The current page provides a separate map link as an alternative to the embed. The exact location is hard-coded in the page, while the public address comes from Site facts; confirm that the coordinates match the intended fictional location.
 
 ## Consequences
 
-OpenStreetMap receives a visitor's internet address while the map loads. There is a maintenance and service-availability dependency. A future owner can replace the embed or remove it. The privacy page names this integration.
+When the map loads, the user's browser requests map content from OpenStreetMap. The production privacy page says OpenStreetMap receives the user's internet address; confirm the provider's current terms and that wording with the team. The integration can be replaced or removed in `src/app/(site)/contact/page.tsx`.
 
 ## Facts read on
 
-- OpenStreetMap embedding page, https://www.openstreetmap.org/help, read 30 November 2026.
-- Starter integration recipe in `docs/guides/recipes.md`, read 30 November 2026.
+- Current implementation: `src/app/(site)/contact/page.tsx`.
+- Starter guidance: `docs/guides/integrations.md` and `docs/guides/recipes.md`.
+- Provider terms have not been re-verified for this hand-in; the production privacy page was checked on 1 December 2026.
 
 ## Review when
 
-Review if the organisation registers a real address, sees privacy concerns or needs directions with live travel information.
+Review after confirming the fictional location, before using a real address, if privacy concerns arise, or if the provider or map behavior changes.
