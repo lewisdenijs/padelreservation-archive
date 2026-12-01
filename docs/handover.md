@@ -6,6 +6,7 @@
 
 - Live site: not deployed or recorded yet.
 - Repository: [lewisdenijs/padelreservation](https://github.com/lewisdenijs/padelreservation); the initial implementation is in merged PR #1.
+- Vercel project name: `campuscycle-<your course name>`; the course checker reads this name, even though the GitHub repository is named `padelreservation`. Confirm the exact suffix in the course instructions.
 - Admin screen: `<live-site>/admin`.
 - GitHub owner: lewisdenijs.
 - Vercel owner: confirm with the team when the project is created.
@@ -35,7 +36,7 @@
 4. Real member accounts and private booking history: no confirmed need was found.
 5. Payments and live reminders: excluded by course constraints.
 
-Deployment is not confirmed in this handover: there is no production URL or verified production booking recorded. A team member with access to Vercel should import `lewisdenijs/padelreservation`, connect a Neon database and Vercel Blob, deploy, test with made-up booking details, and then record the URL and deployment commit here. Keep passwords, tokens and database URLs out of this document and the repository.
+Deployment is not confirmed in this handover: there is no production URL or verified production booking recorded. A team member with access to Vercel should import `lewisdenijs/padelreservation`, set the project name above, connect a Neon database and Vercel Blob, deploy, test with made-up booking details, and then record the URL and deployment commit here. After deployment, check `/api/course-check?include=team&code=T17-83DK`; the team transactional status should be `ok` and its newest record should be present. Keep passwords, tokens and database URLs out of this document and the repository.
 
 ## How you will know it works
 
