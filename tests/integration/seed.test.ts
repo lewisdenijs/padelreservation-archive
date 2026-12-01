@@ -200,6 +200,8 @@ describeExample('the Campus Cycle seed', () => {
     expect(home.intro).toBeTruthy()
     const privacy = html((await bySlug(p, 'pages', 'privacy')).body)
     expect(privacy).toContain(MADE_UP_DATA_NOTICE)
+    expect(privacy).toContain('When you book a padel court or a training')
+    expect(privacy).toContain('number of participants')
     expect(privacy).toContain('<h2>A practice project</h2>')
     // The course has self-study learners too, so no page calls the site a "student project".
     expect(MADE_UP_DATA_NOTICE).toBe('This is a practice project: use made-up details; no one will contact you.')

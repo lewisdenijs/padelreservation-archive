@@ -17,8 +17,6 @@ export const COURT_CLOSE_TIME = CAMPUS_CYCLE.clinicDefaults.endTime
 export const TRAINING_DEFAULT_MINUTES = 90
 
 const trainingCourts = new Map<string, string>(CAMPUS_CYCLE.workshops.map((workshop) => [workshop.slug, workshop.courtSlug]))
-const openMinutes = Number(COURT_OPEN_TIME.slice(0, 2)) * 60 + Number(COURT_OPEN_TIME.slice(3))
-const closeMinutes = Number(COURT_CLOSE_TIME.slice(0, 2)) * 60 + Number(COURT_CLOSE_TIME.slice(3))
 
 function dateParts(date: string): [number, number, number] | null {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null
@@ -81,9 +79,14 @@ export function brusselsInstant(date: string, time: string): Date {
   return new Date(guess)
 }
 
-export function courtStartTimes(): string[] {
+export function courtStartTimes(
+  openTime: string = COURT_OPEN_TIME,
+  closeTime: string = COURT_CLOSE_TIME,
+): string[] {
   const result: string[] = []
-  for (let minute = openMinutes; minute <= closeMinutes - 60; minute += CAMPUS_CYCLE.clinicDefaults.slotMinutes) {
+  const firstMinute = Number(openTime.slice(0, 2)) * 60 + Number(openTime.slice(3))
+  const lastMinute = Number(closeTime.slice(0, 2)) * 60 + Number(closeTime.slice(3))
+  for (let minute = firstMinute; minute <= lastMinute - 60; minute += CAMPUS_CYCLE.clinicDefaults.slotMinutes) {
     result.push(`${String(Math.floor(minute / 60)).padStart(2, '0')}:${String(minute % 60).padStart(2, '0')}`)
   }
   return result
@@ -97,14 +100,21 @@ export function intervalsOverlap(first: CourtInterval, second: CourtInterval): b
   return first.start < second.end && second.start < first.end
 }
 
-export function isWithinCourtHours(start: Date, duration: CourtDuration): boolean {
+export function isWithinCourtHours(
+  start: Date,
+  duration: CourtDuration,
+  openTime: string = COURT_OPEN_TIME,
+  closeTime: string = COURT_CLOSE_TIME,
+): boolean {
   const localStart = brusselsParts(start)
   const localEnd = brusselsParts(new Date(start.getTime() + Number(duration) * 60_000))
   const startMinutes = localStart.hour * 60 + localStart.minute
   const endMinutes = localEnd.hour * 60 + localEnd.minute
+  const firstMinute = Number(openTime.slice(0, 2)) * 60 + Number(openTime.slice(3))
+  const lastMinute = Number(closeTime.slice(0, 2)) * 60 + Number(closeTime.slice(3))
   return start.getUTCSeconds() === 0 && start.getUTCMilliseconds() === 0 &&
-    startMinutes >= openMinutes && (startMinutes - openMinutes) % CAMPUS_CYCLE.clinicDefaults.slotMinutes === 0 &&
-    endMinutes <= closeMinutes &&
+    startMinutes >= firstMinute && (startMinutes - firstMinute) % CAMPUS_CYCLE.clinicDefaults.slotMinutes === 0 &&
+    endMinutes <= lastMinute &&
     localStart.year === localEnd.year && localStart.month === localEnd.month && localStart.day === localEnd.day
 }
 

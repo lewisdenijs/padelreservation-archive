@@ -54,7 +54,7 @@ export default async function ClinicsPage() {
                 {clinics.filter((clinic) => clinic.name?.startsWith(group.match)).map((clinic) => (
                   <li key={clinic.id} className="grid">
                     <FramedCard title={clinic.name} href={`/clinics/${clinic.slug}`} accent={group.match === 'Indoor' ? 'purple' : 'mint'} headingLevel="h3">
-                      <p className="font-semibold">{`Every day, ${COURT_OPEN_TIME}–${COURT_CLOSE_TIME}`}</p>
+                      <p className="font-semibold">{`Every day, ${clinic.startTime || COURT_OPEN_TIME}–${clinic.endTime || COURT_CLOSE_TIME}`}</p>
                       <p>{clinic.summary}</p>
                       <ButtonLink href={`/clinics/${clinic.slug}`} className="w-fit">Reserve court</ButtonLink>
                     </FramedCard>

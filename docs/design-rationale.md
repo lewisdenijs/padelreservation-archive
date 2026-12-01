@@ -2,7 +2,7 @@
 
 **Written by:** Warre7834
 
-The court selection offers five indoor and five outdoor padel courts. Cards are grouped by environment on `/clinics`, so weather and playing preference are clear before a user opens a court. The public site currently shows shared daily hours of 08:00–22:00 for every court.
+The court selection offers five indoor and five outdoor padel courts. Cards are grouped by environment on `/clinics`, so weather and playing preference are clear before a user opens a court. Court records hold their own start and end times. The public court list and court pages now use each record's hours with the 08:00–22:00 defaults as a fallback.
 
 ## Sketches
 
@@ -47,4 +47,4 @@ The palette comes from the design tokens in `src/app/(site)/globals.css`: ink `#
 - Pending: the browser submits the GET form.
 - Invalid: unsupported filter values are safely ignored.
 - Saved: filtered URL and matching list.
-- Training booking: a future session and participant count can be submitted on the training page; its result appears there. The form's made-up-data notice is missing and remains to be checked.
+- Training booking: a future session and participant count can be submitted on the training page; its result appears there. The form now shows the shared made-up-data notice.

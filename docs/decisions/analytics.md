@@ -12,7 +12,7 @@ How should Rally Padel Club measure use of training filters and court booking wi
 
 ## Decision
 
-**Current implementation:** the code supports optional Vercel Web Analytics when `NEXT_PUBLIC_ANALYTICS=vercel`. It defines `filter_used` and `booking_saved` events without sending names, e-mail addresses or notes. Whether this setting and Vercel's project-level Analytics switch are enabled in production is not verified. Team approval of an analytics provider is not recorded here; confirm it before treating this as an agreed decision.
+**Current implementation:** the code supports optional Vercel Web Analytics when `NEXT_PUBLIC_ANALYTICS=vercel`. It defines `filter_used` and `booking_saved` events without sending names, e-mail addresses or notes. Whether this setting and Vercel's project-level Analytics switch are enabled in production is not verified. On 1 December 2026, the user reported that team approvals were complete, including the team's decision approval; this is user-reported evidence, not an independently witnessed approval or confirmation that analytics is active.
 
 ## Why
 
