@@ -4,13 +4,14 @@
 
 ## Live services
 
-- Live site: address recorded after Vercel deployment.
-- Repository: buildingbetterwebsites/campuscycle-starter until the team changes the remote.
+- Live site: not deployed or recorded yet.
+- Repository: [lewisdenijs/padelreservation](https://github.com/lewisdenijs/padelreservation); the initial implementation is in merged PR #1.
+- Vercel project name: `campuscycle-<your course name>`; the course checker reads this name, even though the GitHub repository is named `padelreservation`. Confirm the exact suffix in the course instructions.
 - Admin screen: `<live-site>/admin`.
-- GitHub owner: remipop account holder is the proposed repository owner.
-- Vercel owner: proposed owner remipop.
-- Neon owner: proposed owner remipop.
-- Vercel Blob: proposed owner remipop.
+- GitHub owner: lewisdenijs.
+- Vercel owner: confirm with the team when the project is created.
+- Neon owner: confirm when the production database is connected.
+- Vercel Blob owner: confirm when image storage is connected.
 
 ## Responsibility owners
 
@@ -35,16 +36,16 @@
 4. Real member accounts and private booking history: no confirmed need was found.
 5. Payments and live reminders: excluded by course constraints.
 
-What does not work yet: no production URL or Neon database is owned in this session. What to do: a team member with credentials completes Vercel and Neon setup, makes a production booking and records the deployment commit.
+Deployment is not confirmed in this handover: there is no production URL or verified production booking recorded. A team member with access to Vercel should import `lewisdenijs/padelreservation`, set the project name above, connect a Neon database and Vercel Blob, deploy, test with made-up booking details, and then record the URL and deployment commit here. After deployment, check `/api/course-check?include=team&code=T17-83DK`; the team transactional status should be `ok` and its newest record should be present. Keep passwords, tokens and database URLs out of this document and the repository.
 
 ## How you will know it works
 
-- Court bookings per week, read in `/admin`; if 0 bookings appear after 7 days, test booking and database connectivity.
-- Room page visits per month, read from Vercel Analytics; if visits fall by half month-to-month, verify home and navigation links.
+- Court bookings per week, read in `/admin`; if no bookings appear after a test booking, check the booking flow and database connection.
+- Court and training page visits, if Vercel Analytics is enabled; if visits fall, verify the home and navigation links.
 
 ## Run and deploy safely
 
 - On a laptop: `docs/guides/local-setup.md`.
 - A code change goes live through a branch and pull request with preview and AI note.
-- Migrations are committed by remipop and verified through the production build.
+- Migrations are committed through a pull request and verified by GitHub CI and the production build.
 - To go back: use **Revert** on the merged GitHub pull request and merge the revert like any code change.
