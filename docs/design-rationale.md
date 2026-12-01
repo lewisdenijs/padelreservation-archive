@@ -2,59 +2,49 @@
 
 **Written by:** Warre7834
 
-The court selection offers five indoor and five outdoor padel courts. Cards are grouped by environment on `/clinics`, so weather and playing preference are clear before a user opens a court.
+The court selection offers five indoor and five outdoor padel courts. Cards are grouped by environment on `/clinics`, so weather and playing preference are clear before a user opens a court. The public site currently shows shared daily hours of 08:00–22:00 for every court.
 
 ## Sketches
 
-The first sketch placed the room booking form below a long room description. The final layout keeps availability and the form together, so users see capacity while choosing. At phone width cards become one column; at laptop width the main cards are two columns.
+The first sketch placed the court booking form below a long court description. The final layout keeps availability and the form together, so users see duration-specific availability while choosing. Court times are shown in 30-minute steps; users choose a one-hour or 90-minute duration. Responsive classes stack the page on smaller screens and add columns at wider breakpoints. A production snapshot at 419 px is recorded in D6; a desktop-width retest remains open.
 
 ## Palette and type
 
-| Colour | Use |
-| --- | --- |
-| Ink `#10233f` | Headings, text and frames |
-| Ink soft `#526176` | Secondary text |
-| Mint `#7dd3c7` | Workshops and success |
-| Purple `#7771cf` | Workshop accents |
-| Coral `#ef8e78` | Room and call-to-action accents |
-| Canvas `#ffffff` | Page background |
-
-Text `#10233f` on `#ffffff`: 14.8:1. Ink soft `#526176` on `#ffffff`: 6.2:1. These ratios were measured with WebAIM Contrast Checker on 30 November 2026.
-
-Hanken Grotesk is used for headings and body text. It is open, readable and bundled locally. The visual system uses high-contrast navy, clear cards and restrained coral/mint accents.
+The palette comes from the design tokens in `src/app/(site)/globals.css`: ink `#102b21`, ink soft `#5f7169`, canvas `#ffffff`, mint `#b7dc52`, purple `#327761`, coral `#22a17a`, and yellow `#e6ae55`. The current accent tokens are green-toned; the earlier navy, purple and coral values in this document no longer matched the site. Hanken Grotesk is used for headings and body text and is bundled locally. Contrast ratios have not been remeasured for the current palette; record a fresh check before claiming accessibility sign-off.
 
 ## Layout at phone and laptop width
 
-| Page | 390 px | 1100 px |
+| Page | Smaller screens | Wider screens |
 | --- | --- | --- |
-| Home | One-column cards and wrapped navigation | Two-column task cards and wider content |
-| Trainings | Filters and cards in a single column | Filter form above a wider card grid |
-| Court | Slot controls stack in one column | Court details and booking remain clear in one reading flow |
+| Home | Content and task cards stack; navigation can wrap | Task cards and content use more horizontal space |
+| Trainings | Filters and cards stack | Workshop cards use a wider grid |
+| Court | Court facts, availability and form stack | Court facts sit beside the booking section |
 | Contact | Facts and map stack | Reading width remains limited for comfortable text |
 
 ## Principles
 
-- Visibility of system status: available places and Full states remain visible on the room page.
-- Error prevention: full slots cannot be submitted and invalid fields show next to the control.
+- Visibility of system status: each court start time shows whether it is available for the selected duration, already booked, or blocked by training.
+- Error prevention: unavailable court starts cannot be submitted, and invalid fields show next to the control.
 - Fitts's Law: large, full-width slot and submit targets are easy to use on phones.
-- Signifiers: controls look like controls; Full is written, not communicated by colour alone.
+- Signifiers: unavailable court starts are labelled “Training”, “Already booked” or “Not available for this duration”, not indicated by colour alone.
 - Cognitive principles: the home page separates training discovery and court booking.
 
 ## Forms and feedback
 
-**Room booking**
+**Court booking**
 
 - Empty: visible labels and an optional note.
 - Pending: submit text says “Saving your booking…” and the button is disabled.
 - Invalid: field-level messages remain while the typed values stay.
-- Full: a full slot is refused and another slot can be chosen.
+- Unavailable: an overlapping booking or training blocks that duration; the server checks availability again on submission.
 - Failed: the page says the booking was not saved and allows a retry.
-- Repeated: duplicate submission saves one booking.
+- Repeated: resubmitting the same form saves one booking.
 - Saved: honest confirmation that the booking is saved.
 
-**Training filter**
+**Training filter and booking**
 
 - Empty: all trainings are listed.
 - Pending: the browser submits the GET form.
 - Invalid: unsupported filter values are safely ignored.
 - Saved: filtered URL and matching list.
+- Training booking: a future session and participant count can be submitted on the training page; its result appears there. The form's made-up-data notice is missing and remains to be checked.

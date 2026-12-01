@@ -2,31 +2,32 @@
 
 ## Question
 
-How should Rally Padel Club measure use of clinic filtering and court booking without collecting personal data?
+How should Rally Padel Club measure use of training filters and court booking without collecting personal data?
 
 ## Options considered
 
-- Vercel Web Analytics: simplest supported option, privacy-light page views and no separate account setup in the starter.
+- Vercel Web Analytics: supported by the starter when enabled, with page views and the site's named events.
 - Plausible or a third-party analytics service: more reports, but another account, package and provider policy.
 - No analytics: no cost, but the team cannot verify whether both user tasks are used.
 
 ## Decision
 
-Use Vercel Web Analytics with `NEXT_PUBLIC_ANALYTICS=vercel`; track only aggregate filter-used and booking-saved events.
+**Current implementation:** the code supports optional Vercel Web Analytics when `NEXT_PUBLIC_ANALYTICS=vercel`. It defines `filter_used` and `booking_saved` events without sending names, e-mail addresses or notes. Whether this setting and Vercel's project-level Analytics switch are enabled in production is not verified. Team approval of an analytics provider is not recorded here; confirm it before treating this as an agreed decision.
 
 ## Why
 
-The starter already includes Vercel analytics, and the course requires no separate cookie banner for the built-in page view service. The team will verify network events after deployment.
+The starter includes an optional Vercel integration, but that alone does not establish that it is active or that the team selected it. The production privacy page says Vercel Web Analytics may record page views and aggregate events; this wording does not prove that Analytics is enabled. No production network or dashboard evidence is recorded. Verify the provider's current terms, production settings, data collection and any plan costs before activation.
 
 ## Consequences
 
-The team accepts Vercel hosting and analytics data retention. No names, e-mail addresses or booking notes are sent. A new owner must enable Analytics in Vercel and monitor page views.
+If enabled, the site depends on Vercel's service and its data handling and plan limits. The event code sends no names, e-mail addresses or booking notes. Confirm who can access the Vercel project and who maintains analytics before handover.
 
 ## Facts read on
 
-- Vercel Analytics documentation, https://vercel.com/docs/analytics, read 30 November 2026.
-- Starter analytics guide in `docs/guides/integrations.md`, read 30 November 2026.
+- The current code path: `src/lib/analytics.ts` and `src/app/(site)/layout.tsx`.
+- Starter setup instructions: `docs/guides/integrations.md#vercel-web-analytics`.
+- Provider terms and plan details have not been re-verified for this hand-in.
 
 ## Review when
 
-Review if the team adds accounts, moves to another host or needs custom reports containing user-level behaviour.
+Review after the team confirms whether analytics is wanted, before enabling it in production, or if the provider, hosting plan or data needs change.

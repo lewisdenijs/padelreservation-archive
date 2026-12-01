@@ -52,3 +52,5 @@ If a member does not answer for three working days, their pair partner contacts 
 - TimonClicque — 30 November 2026
 - Warre7834 — 30 November 2026
 - Iben-Room — 30 November 2026
+
+Lewis Denijs (`lewisdenijs`) is the sixth member and shares Releases and repository with remipop. Lewis is listed above as a member but not in this acknowledgement list; confirm their agreement or record that it has not been given before treating this as approval by all six members.
