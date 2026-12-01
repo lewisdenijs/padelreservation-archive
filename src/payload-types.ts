@@ -79,6 +79,7 @@ export interface Config {
     repairs: Repair;
     throttle: Throttle;
     members: Member;
+    trainingBookings: TrainingBooking;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -107,6 +108,7 @@ export interface Config {
     repairs: RepairsSelect<false> | RepairsSelect<true>;
     throttle: ThrottleSelect<false> | ThrottleSelect<true>;
     members: MembersSelect<false> | MembersSelect<true>;
+    trainingBookings: TrainingBookingsSelect<false> | TrainingBookingsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -296,7 +298,7 @@ export interface Workshop {
   latestEnd?: string | null;
   price: number;
   /**
-   * The largest number of people in one workshop.
+   * The largest number of people in one workshop (maximum 4).
    */
   groupSize: number;
   summary: string;
@@ -387,6 +389,10 @@ export interface Booking {
   email: string;
   note?: string | null;
   /**
+   * The duration of the court reservation.
+   */
+  duration: '60' | '90';
+  /**
    * The member who was logged in when they booked (members' area only).
    */
   member?: (number | null) | Member;
@@ -445,6 +451,20 @@ export interface Repair {
 export interface Throttle {
   id: number;
   key: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "trainingBookings".
+ */
+export interface TrainingBooking {
+  id: number;
+  workshop: number | Workshop;
+  name: string;
+  email: string;
+  participants: number;
+  sessionDate: string;
   updatedAt: string;
   createdAt: string;
 }
@@ -515,6 +535,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'members';
         value: number | Member;
+      } | null)
+    | ({
+        relationTo: 'trainingBookings';
+        value: number | TrainingBooking;
       } | null);
   globalSlug?: string | null;
   user:
@@ -694,6 +718,7 @@ export interface BookingsSelect<T extends boolean = true> {
   name?: T;
   email?: T;
   note?: T;
+  duration?: T;
   member?: T;
   requestId?: T;
   updatedAt?: T;
@@ -742,6 +767,19 @@ export interface MembersSelect<T extends boolean = true> {
         createdAt?: T;
         expiresAt?: T;
       };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "trainingBookings_select".
+ */
+export interface TrainingBookingsSelect<T extends boolean = true> {
+  workshop?: T;
+  name?: T;
+  email?: T;
+  participants?: T;
+  sessionDate?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

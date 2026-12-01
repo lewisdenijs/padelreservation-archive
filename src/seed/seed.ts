@@ -1,4 +1,4 @@
-// The seed: puts the Campus Cycle example content into a new site's database, so the site has real
+// The seed: puts the Rally Padel Club content into a new site's database, so the site has real
 // workshops, topics, prices, pages and images to show from its very first day.
 //
 // It adds the example content ONCE PER DATABASE. After a run that finished without an error, it notes
@@ -17,8 +17,8 @@
 // The first editor account (from FIRST_ADMIN_EMAIL and FIRST_ADMIN_PASSWORD) is a separate step that
 // runs first, on every run: it is created only when no editor exists yet (src/seed/run.ts).
 //
-// It creates no clinic, no time slots and no bookings: a later exercise in the course asks you to add
-// the clinic yourself in /admin.
+// It creates the ten courts and one made-up course-check booking. The court page creates each day's
+// time slots when that date is opened, so a fixed seed date never limits which weekdays can be booked.
 //
 // To replace the example with your own content:
 // - before your first deploy: change the facts in src/content/campus-cycle.ts and the page texts
@@ -35,10 +35,11 @@ import {
   MADE_UP_DATA_NOTICE,
   type CampusCycleWorkshop,
 } from '../content/campus-cycle'
+import { addCalendarDays, brusselsDateAt, brusselsInstant } from '../tasks/book-slot/courtAvailability'
 import { PlainError } from '../lib/plainError'
 import { richText } from './richText'
 
-// true: a new site starts with the Campus Cycle example. Set it to false before your first deploy to
+// true: a new site starts with the Rally Padel Club content. Set it to false before your first deploy to
 // start from an empty site (only the first editor is created) and add your own content in /admin. After
 // your first deploy, changing it changes nothing: delete the example records in /admin instead (they
 // do not come back).
@@ -51,91 +52,63 @@ const IMAGES_FOLDER = fileURLToPath(new URL('./images/', import.meta.url))
 // see it (a screen reader reads it out), so it says what is in the picture, not just "a photo".
 const IMAGES = [
   {
-    filename: 'repair-a-puncture.jpg',
-    alt: 'A puncture repair kit: three tyre levers, patches and a tube of glue',
+    filename: 'padel-basics.jpg',
+    alt: 'Modern indoor padel court with blue turf and glass walls',
   },
   {
-    filename: 'adjust-your-brakes.jpg',
-    alt: 'Close-up of a silver bicycle caliper brake with its two black brake pads',
+    filename: 'doubles-tactics.jpg',
+    alt: 'Padel player positioning for a doubles rally',
   },
   {
-    filename: 'service-a-gear-system.jpg',
-    alt: 'The back wheel of a bicycle with a red frame: the stack of gear sprockets, the chain and the derailleur that moves it',
+    filename: 'advanced-volley.jpg',
+    alt: 'Padel racket and ball beside the court net',
   },
   {
-    filename: 'true-a-wheel.jpg',
-    alt: 'A bicycle wheel clamped in a truing stand on a workbench, in front of a wall of tools',
+    filename: 'match-play.jpg',
+    alt: 'Padel player practising a volley on an indoor blue court',
   },
   // The home page's picture.
   {
     filename: 'workshop-tools.jpg',
-    alt: 'A workshop wall full of bicycle tools: spanners, pliers and other tools hanging above a workbench',
+    alt: 'Modern indoor padel courts with glass walls',
   },
   // The clinic page's picture: the clinic itself is not in the seed, but its photo is ready for it.
   {
     filename: 'clinic-tools.jpg',
-    alt: 'Bicycle repair tools laid out on a table: an adjustable spanner, two tyre levers, Allen keys, sockets, a screwdriver and a patch kit',
+    alt: 'A professional blue padel court seen through glass walls',
   },
 ] as const
 
-// Most of these licences ask that wherever the photo is used, it names the photo, the photographer and
-// the licence, with links where that is possible. The about page ends with these lines (the same facts
-// as src/seed/images/SOURCES.md).
-const CC_BY_SA_3 = {
-  licence: 'CC BY-SA 3.0',
-  licenceUrl: 'https://creativecommons.org/licenses/by-sa/3.0/',
-}
-const CC_BY_SA_4 = {
-  licence: 'CC BY-SA 4.0',
-  licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
-}
+// These photo credits appear on the about page.
 const CC0 = { licence: 'CC0 (public domain)', licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/' }
 const PHOTO_CREDITS = [
   {
-    title: 'Puncture-repaire-kit.jpg',
-    page: 'https://commons.wikimedia.org/wiki/File:Puncture-repaire-kit.jpg',
-    photographer: 'Björn Appel',
-    ...CC_BY_SA_3,
-  },
-  {
-    title: 'Bicycle caliper brake 1.jpg',
-    page: 'https://commons.wikimedia.org/wiki/File:Bicycle_caliper_brake_1.jpg',
-    photographer: 'Troy Sankey',
-    ...CC_BY_SA_4,
-  },
-  {
-    title: 'Rearbikegears.jpg',
-    page: 'https://commons.wikimedia.org/wiki/File:Rearbikegears.jpg',
-    photographer: 'Thegreenj',
-    ...CC_BY_SA_3,
-  },
-  {
-    title: 'Bicycle wheel truing stand.jpg',
-    page: 'https://commons.wikimedia.org/wiki/File:Bicycle_wheel_truing_stand.jpg',
-    photographer: 'Foxtod',
+    title: 'Padel court',
+    page: 'https://www.pexels.com/photo/38155778/',
+    photographer: 'Pexels contributor',
     ...CC0,
   },
   {
-    title: 'Bicycle repair tools, Bicycle Kitchen, Los Angeles.jpg',
-    page: 'https://commons.wikimedia.org/wiki/File:Bicycle_repair_tools,_Bicycle_Kitchen,_Los_Angeles.jpg',
-    photographer: 'Downtowngal',
-    ...CC_BY_SA_4,
+    title: 'Padel player',
+    page: 'https://www.pexels.com/photo/35248286/',
+    photographer: 'Anhelina Vasylyk',
+    ...CC0,
   },
   {
-    title: 'BicycleRepairTools.JPG',
-    page: 'https://commons.wikimedia.org/wiki/File:BicycleRepairTools.JPG',
-    photographer: 'Gengiskanhg',
-    ...CC_BY_SA_3,
+    title: 'Padel racket and ball',
+    page: 'https://www.pexels.com/photo/31012869/',
+    photographer: 'Marcia Salido',
+    ...CC0,
   },
 ]
 
 // What each workshop teaches, in one sentence: shown in lists and at the top of the workshop's page.
 // Not its level: the level is a field, and the lists show it next to this sentence from there.
 const SUMMARIES: Record<CampusCycleWorkshop['slug'], string> = {
-  'repair-a-puncture': 'Learn to find and mend a puncture.',
-  'adjust-your-brakes': 'Learn to adjust your brakes.',
-  'service-a-gear-system': 'Learn to service a gear system.',
-  'true-a-wheel': 'Learn to true a wheel: make a wheel that wobbles run straight again.',
+  'padel-basics': 'Learn the basic padel strokes, positioning and court rules.',
+  'doubles-tactics': 'Improve communication, net position and doubles tactics.',
+  'advanced-volley': 'Refine fast volleys, bandejas and attacking play.',
+  'match-play': 'Practise smarter shots and match situations with a coach.',
 }
 
 // What you learn and do in each workshop, in a few sentences: the workshop's description. Prose only:
@@ -143,18 +116,21 @@ const SUMMARIES: Record<CampusCycleWorkshop['slug'], string> = {
 // workshop or of the Site facts global, and the workshop's page shows them from there. Typed here as
 // well, a copy would stay behind, out of date, when an editor changed the field in /admin.
 const DESCRIPTIONS: Record<CampusCycleWorkshop['slug'], string[]> = {
-  'repair-a-puncture': [
-    'You learn to take the wheel out of the bicycle, lift the tyre off with tyre levers and find the hole in the inner tube.',
-    'Then you patch the hole, fit the tube and the tyre again and put the wheel back in.',
+  'padel-basics': [
+    'Learn grip, ready position, forehands, backhands and safe glass play.',
+    'Finish with simple doubles drills and a guided match.',
   ],
-  'adjust-your-brakes': [
-    'You learn to check how worn your brake pads are, line them up with the rim and set the brake cable, so that the brakes grip firmly when you pull the lever.',
+  'doubles-tactics': [
+    'Work on partner communication, net court and return patterns.',
+    'The group plays tactical points with individual coaching.',
   ],
-  'service-a-gear-system': [
-    'You learn to clean the chain and the gear sprockets, and to adjust the derailleur, the part that moves the chain, so that the chain shifts cleanly from one gear to the next.',
+  'advanced-volley': [
+    'Practice compact volleys, bandejas and controlled overheads.',
+    'Use match-style drills to improve speed and decision-making.',
   ],
-  'true-a-wheel': [
-    'A wheel wobbles when its spokes pull unevenly. You learn to find the wobble in a truing stand, then tighten and loosen the spokes until the wheel runs straight again.',
+  'match-play': [
+    'Rotate through points covering serve, return and set play.',
+    'Finish with a short match and individual tactical feedback.',
   ],
 }
 
@@ -164,35 +140,35 @@ function workshopDescription(workshop: CampusCycleWorkshop) {
 
 export const PAGES = [
   {
-    title: 'Campus Cycle',
+    title: 'Rally Padel Club',
     slug: 'home',
     // No word about the clinic here: it is not in the seed, and until you add it the home page says
     // "The repair clinic opens soon".
     intro:
-      'Campus Cycle is the bicycle repair service at the college. Learn to look after your own bicycle in a short maintenance workshop.',
+      'Rally Padel Club brings players together with modern courts, expert coaching and match play for every level.',
     // No body: everything else on the home page comes from its own record: the workshops, the clinic,
     // and the pricing rule from the Site facts global.
   },
   {
-    title: 'About Campus Cycle',
+    title: 'About Rally Padel Club',
     slug: 'about',
-    intro: 'Who we are, how the workshops work and where to find us.',
+    intro: 'Who we are, how our trainings work and where to find us.',
     body: richText([
       {
         paragraph:
-          'Campus Cycle is a fictional bicycle repair service at a college. Two staff members run it. It also offers short maintenance workshops.',
+          'Rally Padel Club is a fictional padel venue with indoor and panoramic courts. Experienced coaches lead trainings and match-play sessions.',
       },
-      { heading: 'The workshops' },
+      { heading: 'The trainings' },
       // No numbers here: each workshop's own page shows its facts from its record.
       {
         paragraph:
-          "Workshops are short and in small groups. Each workshop's page gives its day, price and group size.",
+          "Training sessions are focused and in small groups. Each training page gives its day, price and group size.",
       },
       { heading: 'Where to find us' },
       // A link, not the address: the Contact page shows the place from the Site facts global.
       { paragraph: ['See the ', { text: 'Contact page', url: '/contact' }, '.'] },
       { heading: 'Photo credits' },
-      { paragraph: 'The photos on this site come from Wikimedia Commons:' },
+      { paragraph: 'The photos on this site come from Pexels:' },
       {
         list: PHOTO_CREDITS.map((credit) => [
           { text: credit.title, url: credit.page },
@@ -206,7 +182,7 @@ export const PAGES = [
   {
     title: 'Contact',
     slug: 'contact',
-    intro: 'Questions about a workshop or the repair clinic? Send us an e-mail.',
+    intro: 'Questions about a training or court? Send us an e-mail.',
     // Prose only: the Contact page shows the e-mail address and the place from the Site facts global.
     body: richText([
       { paragraph: 'There is no contact form on this site: send an e-mail instead.' },
@@ -226,7 +202,7 @@ export const PAGES = [
       { heading: 'What the booking form saves' },
       {
         paragraph:
-          'When you book a time slot, the site saves your name, your e-mail address, the time slot you chose and your note, if you wrote one. It saves them to hold your place.',
+          'When you book a padel court, the site saves a made-up name, a made-up e-mail address, the time slot you chose and an optional note. It saves them to hold the court.',
       },
       { heading: 'Who can see it' },
       {
@@ -244,6 +220,11 @@ export const PAGES = [
       {
         paragraph:
           'This site sets cookies only for people who log in, such as an editor in /admin: one to keep them logged in, and one that remembers the look they chose for /admin.',
+      },
+      { heading: 'Analytics and map' },
+      {
+        paragraph:
+          'Vercel Web Analytics may record page views and aggregate events for site improvement. OpenStreetMap receives the internet address of a visitor when the map is loaded.',
       },
       { heading: 'A practice project' },
       { paragraph: MADE_UP_DATA_NOTICE },
@@ -290,7 +271,7 @@ function sameImage(stored: string | null | undefined, wanted: string): boolean {
 }
 
 /**
- * Adds the Campus Cycle example content that is missing, and leaves everything that exists alone.
+ * Adds the Rally Padel Club content that is missing, and leaves everything that exists alone.
  * Returns how many records it created and how many it found already there.
  *
  * `env` is where it looks for VERCEL and BLOB_READ_WRITE_TOKEN (normally process.env; a test can pass
@@ -402,14 +383,84 @@ export async function seed(
     )
   }
 
-  // 5. The clinic's price list.
+  // 5. The club's court extras and coaching prices.
   for (const repair of CAMPUS_CYCLE.repairs) {
     await keepOrCreate(await findOne('repairs', { name: { equals: repair.name } }), () =>
       payload.create({ collection: 'repairs', data: { ...repair }, overrideAccess: true }),
     )
   }
 
-  // 6. The pages.
+  // 6. Create five indoor courts and five outdoor courts.
+  const courts = [
+    { name: 'Indoor Court 1', slug: 'indoor-court-1', environment: 'Indoor', summary: 'Climate-controlled indoor court with competition turf and panoramic glass walls.' },
+    { name: 'Indoor Court 2', slug: 'indoor-court-2', environment: 'Indoor', summary: 'Indoor court with professional lighting, a non-slip surface and clear playing lines.' },
+    { name: 'Indoor Court 3', slug: 'indoor-court-3', environment: 'Indoor', summary: 'Indoor panoramic court suited to doubles training and match play.' },
+    { name: 'Indoor Court 4', slug: 'indoor-court-4', environment: 'Indoor', summary: 'Quiet indoor court with competition glass, acoustic treatment and full lighting.' },
+    { name: 'Indoor Court 5', slug: 'indoor-court-5', environment: 'Indoor', summary: 'Premium indoor court with upgraded turf and panoramic viewing.' },
+    { name: 'Outdoor Court 1', slug: 'outdoor-court-1', environment: 'Outdoor', summary: 'Outdoor panoramic court with weather-resistant turf and LED lighting.' },
+    { name: 'Outdoor Court 2', slug: 'outdoor-court-2', environment: 'Outdoor', summary: 'Outdoor competition court with strong wind protection and clear glass walls.' },
+    { name: 'Outdoor Court 3', slug: 'outdoor-court-3', environment: 'Outdoor', summary: 'Open-air padel court designed for relaxed doubles and social matches.' },
+    { name: 'Outdoor Court 4', slug: 'outdoor-court-4', environment: 'Outdoor', summary: 'Outdoor court with artificial turf, evening lighting and a sheltered clubhouse nearby.' },
+    { name: 'Outdoor Court 5', slug: 'outdoor-court-5', environment: 'Outdoor', summary: 'Panoramic outdoor court with competition markings and protected seating.' },
+  ] as const
+
+  const courtIds = new Map<string, number>()
+  for (const court of courts) {
+    const courtId = await keepOrCreate(
+      await findOne('clinics', { slug: { equals: court.slug } }),
+      () =>
+        payload.create({
+          collection: 'clinics',
+          data: {
+            name: court.name,
+            slug: court.slug,
+            day: 'Monday',
+            startTime: CAMPUS_CYCLE.clinicDefaults.startTime,
+            endTime: CAMPUS_CYCLE.clinicDefaults.endTime,
+            summary: court.summary,
+          },
+          overrideAccess: true,
+        }),
+    )
+    courtIds.set(court.slug, courtId)
+  }
+
+  const firstCourtId = courtIds.get('indoor-court-1')
+  const sampleStart = brusselsInstant(addCalendarDays(brusselsDateAt(new Date()), 1), '08:00').toISOString()
+  const firstSlot = firstCourtId
+    ? await keepOrCreate(
+          await findOne('timeSlots', {
+            and: [{ clinic: { equals: firstCourtId } }, { startsAt: { equals: sampleStart } }],
+          }),
+          () =>
+            payload.create({
+              collection: 'timeSlots',
+              data: { clinic: firstCourtId, startsAt: sampleStart, places: CAMPUS_CYCLE.clinicDefaults.placesPerSlot },
+              overrideAccess: true,
+            }),
+        )
+    : null
+
+  if (firstSlot) {
+    await keepOrCreate(
+      await findOne('bookings', { name: { equals: 'Padel T17-83DK' } }),
+      () =>
+        payload.create({
+          collection: 'bookings',
+          data: {
+            timeSlot: firstSlot,
+            name: 'Padel T17-83DK',
+                    email: 'team-booking@rallypadel.example',
+            note: 'Fictitious team hand-in booking',
+            duration: '60',
+            requestId: 'team-padel-hand-in-t17-83dk',
+          },
+          overrideAccess: true,
+        }),
+    )
+  }
+
+  // 7. The pages.
   for (const page of PAGES) {
     await keepOrCreate(await findOne('pages', { slug: { equals: page.slug } }), () =>
       payload.create({ collection: 'pages', data: page, overrideAccess: true }),

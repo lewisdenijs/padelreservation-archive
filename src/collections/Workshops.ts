@@ -2,7 +2,9 @@ import type { CollectionConfig } from 'payload'
 import { publicContent } from '../access'
 import { checkUniqueSlug, requireExistingRelation } from '../lib/modelIntegrity'
 import { levelLabel } from '../lib/format'
+import { MAX_TRAINING_PARTICIPANTS } from '../lib/trainingCapacity'
 import { LEVELS } from '../tasks/find-workshop/filters'
+import { checkTrainingGroupSize } from '../tasks/book-training/capacity'
 import { day, positiveInteger, price, slug, startTime } from './fields'
 
 // A weekly workshop that users can find by topic and level.
@@ -14,6 +16,7 @@ export const Workshops: CollectionConfig = {
   access: publicContent,
   hooks: {
     beforeChange: [
+      checkTrainingGroupSize,
       checkUniqueSlug,
       requireExistingRelation('topics', 'topics', 'A selected topic no longer exists. Choose the topics again.'),
       requireExistingRelation('image', 'media', 'This image no longer exists. Choose another image.'),
@@ -60,11 +63,12 @@ export const Workshops: CollectionConfig = {
       name: 'groupSize',
       type: 'number',
       required: true,
-      defaultValue: 6,
+      defaultValue: MAX_TRAINING_PARTICIPANTS,
       min: 1,
+      max: MAX_TRAINING_PARTICIPANTS,
       validate: positiveInteger,
       admin: {
-        description: 'The largest number of people in one workshop.',
+        description: 'The largest number of people in one workshop (maximum 4).',
       },
     },
     {

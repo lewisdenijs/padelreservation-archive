@@ -41,21 +41,21 @@ export default async function HomePage() {
         image={imageFrom(picture)}
         actions={
           <>
-            <ButtonLink href="/workshops" size="lg">Find a workshop</ButtonLink>
+            <ButtonLink href="/workshops" size="lg">Explore coaching</ButtonLink>
             <ButtonLink href={clinic ? `/clinics/${clinic.slug}` : '/clinics'} variant="secondary" size="lg">
-              Repair clinic
+              Reserve a court
             </ButtonLink>
           </>
         }
       />
 
       <section aria-labelledby="choose" className="grid gap-block">
-        <h2 id="choose" className="text-2xl">What would you like to do?</h2>
+        <h2 id="choose" className="text-2xl">Choose your next step</h2>
         <div className="grid gap-block md:grid-cols-2">
           <div className="framed grid content-start gap-4 p-6 offset-purple sm:p-8">
-            <Badge tone="purple">Learn it yourself</Badge>
-            <h3 className="text-xl">Find a workshop</h3>
-            <p>Short maintenance workshops in small groups. Choose a topic:</p>
+            <Badge tone="purple" className="border border-purple-tint">Improve your game</Badge>
+            <h3 className="text-xl">Find a training</h3>
+            <p>Small-group padel coaching for every level. Choose a focus:</p>
             <ul className="flex flex-wrap gap-2">
               {topics.map((topic) => (
                 <li key={topic.id}>
@@ -66,11 +66,11 @@ export default async function HomePage() {
                 </li>
               ))}
             </ul>
-            <ButtonLink href="/workshops" className="w-fit">See all workshops</ButtonLink>
+            <ButtonLink href="/workshops" className="w-fit">See all trainings</ButtonLink>
           </div>
           <div className="framed grid content-start gap-4 p-6 offset-coral sm:p-8">
-            <Badge tone="coral">Let us fix it</Badge>
-            <h3 className="text-xl">Repair clinic</h3>
+            <Badge tone="coral">Play today</Badge>
+            <h3 className="text-xl">Padel courts</h3>
             {clinic ? (
               <>
                 <p className="font-semibold">{clinic.name} · {formatWhen(clinic)}</p>
@@ -79,8 +79,8 @@ export default async function HomePage() {
               </>
             ) : (
               <>
-                <p className="font-semibold">The repair clinic opens soon</p>
-                <p>When it opens, you can book a time slot here and bring your bicycle for a check or a repair.</p>
+                <p className="font-semibold">Court availability is open</p>
+                <p>Choose an indoor or panoramic court and reserve your preferred time.</p>
               </>
             )}
           </div>
@@ -89,10 +89,10 @@ export default async function HomePage() {
 
       <section aria-labelledby="workshops" className="grid gap-block">
         <div className="flex flex-wrap items-baseline justify-between gap-3">
-          <h2 id="workshops" className="text-2xl">The workshops</h2>
-          <ButtonLink href="/workshops" variant="link">All workshops and topics</ButtonLink>
+          <h2 id="workshops" className="text-2xl">Upcoming trainings</h2>
+          <ButtonLink href="/workshops" variant="link">All trainings and levels</ButtonLink>
         </div>
-        {/* One colour for every workshop card: purple means workshops, coral means the clinic. */}
+        {/* Purple identifies coaching; green identifies court booking. */}
         <ul className="grid gap-block lg:grid-cols-2">
           {workshops.map((workshop) => (
             <li key={workshop.id} className="grid">

@@ -17,7 +17,7 @@
 //
 // What to change for your own site: the labels and the words. Keep the hidden fields and the notice.
 import { unstable_rethrow } from 'next/navigation'
-import { createContext, use, useActionState, useEffect, useRef } from 'react'
+import { createContext, use, useActionState, useEffect, useRef, useState } from 'react'
 import { BookingProblem } from '@/components/site/BookingProblem'
 import { BookingSubmitButton } from '@/components/site/BookingSubmitButton'
 import { FieldError } from '@/components/site/FieldError'
@@ -25,10 +25,12 @@ import { Notice } from '@/components/site/Notice'
 import { SlotPicker, type SlotChoice } from '@/components/site/SlotPicker'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { Textarea } from '@/components/ui/textarea'
 import { MADE_UP_DATA_NOTICE } from '@/content/campus-cycle'
 import type { Repair } from '@/payload-types'
 import type { BookingField, BookingResult, BookingValues } from '@/tasks/book-slot/createBooking'
+import type { CourtDuration } from '@/tasks/book-slot/courtAvailability'
 import { saveBooking } from '@/tasks/book-slot/saveBooking'
 import { typedValues } from '@/tasks/book-slot/typedValues'
 
@@ -46,7 +48,7 @@ type BookingFormProps = {
   member?: { name: string; email: string } | null
 }
 
-const EMPTY: BookingValues = { timeSlot: '', name: '', email: '', note: '' }
+const EMPTY: BookingValues = { timeSlot: '', name: '', email: '', note: '', duration: '60' }
 
 // What the user sent last time, for every part inside the form. The fields below get it directly; a
 // part in its own function, such as W6's repair choice, reads it with useSentValues(), so it can show
@@ -116,6 +118,11 @@ export function BookingForm(props: BookingFormProps) {
   // After a send that did not save, what they really typed comes back instead.
   const values = failed?.values ?? (member ? { ...EMPTY, name: member.name, email: member.email } : EMPTY)
   const errors: Partial<Record<BookingField, string>> = failed?.errors ?? {}
+  const [duration, setDuration] = useState<CourtDuration>(values.duration === '90' ? '90' : '60')
+  const selectedSlot = slots.find((slot) => String(slot.id) === values.timeSlot)
+  const selectedSlotIsAvailable = selectedSlot?.availableDurations
+    ? selectedSlot.availableDurations.includes(duration)
+    : Boolean(selectedSlot && selectedSlot.placesLeft > 0)
 
   // After a failed send, move the keyboard focus to the box at the top: a screen reader reads it out,
   // and the next Tab reaches the first link in it.
@@ -123,7 +130,6 @@ export function BookingForm(props: BookingFormProps) {
   useEffect(() => {
     if (failed) summary.current?.focus()
   }, [failed])
-
   // aria-invalid and aria-describedby link a field to its error message (FieldError), so a screen
   // reader reads the message with the field's label.
   const problem = (field: BookingField) =>
@@ -151,7 +157,28 @@ export function BookingForm(props: BookingFormProps) {
         <input type="hidden" name="clinic" value={clinic} />
         <input type="hidden" name="requestId" value={requestId} />
 
-        <SlotPicker slots={slots} selected={values.timeSlot} error={errors.timeSlot} />
+        <div className="grid gap-2">
+          <Label htmlFor="duration">Playing duration <span className="font-normal text-ink-soft">(required)</span></Label>
+          <NativeSelect
+            id="duration"
+            name="duration"
+            value={duration}
+            onChange={(event) => setDuration(event.target.value === '90' ? '90' : '60')}
+            {...problem('duration')}
+          >
+            <NativeSelectOption value="60">1 hour</NativeSelectOption>
+            <NativeSelectOption value="90">1 hour 30 minutes</NativeSelectOption>
+          </NativeSelect>
+          {errors.duration && <FieldError id="duration-error">{errors.duration}</FieldError>}
+        </div>
+
+        <SlotPicker
+          key={duration}
+          slots={slots}
+          duration={duration}
+          selected={selectedSlotIsAvailable ? values.timeSlot : undefined}
+          error={errors.timeSlot}
+        />
 
         <div className="grid gap-2">
           <Label htmlFor="name">
@@ -174,7 +201,7 @@ export function BookingForm(props: BookingFormProps) {
           <Label htmlFor="note">
             Note <span className="font-normal text-ink-soft">(optional)</span>
           </Label>
-          <p id="note-hint" className="text-ink-soft">For example, what is wrong with your bicycle. At most 500 characters.</p>
+          <p id="note-hint" className="text-ink-soft">For example, your doubles partner or preferred equipment. At most 500 characters.</p>
           <Textarea
             id="note"
             name="note"

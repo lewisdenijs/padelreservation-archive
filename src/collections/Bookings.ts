@@ -3,6 +3,7 @@ import { editorsOnly, editorsOnlyField, editorsOrOwnBookingField, editorsOrOwnBo
 import { membersAreaOn } from '../lib/membersArea'
 import { requireExistingRelation } from '../lib/modelIntegrity'
 import { checkPlaces } from '../tasks/book-slot/capacity'
+import { checkCourtAvailability } from '../tasks/book-slot/courtAvailabilityHook'
 
 // What the check below says when a booking's time slot is deleted while someone is booking it. The
 // booking form (src/tasks/book-slot/createBooking.ts) recognises it by this text, so keep it in this
@@ -27,6 +28,7 @@ export const Bookings: CollectionConfig = {
   hooks: {
     beforeChange: [
       requireExistingRelation('timeSlot', 'timeSlots', SLOT_GONE_MESSAGE),
+      checkCourtAvailability,
       // The places rule: no booking in a full time slot, also when an editor moves a booking.
       checkPlaces,
     ],
@@ -56,6 +58,19 @@ export const Bookings: CollectionConfig = {
     {
       name: 'note',
       type: 'textarea',
+    },
+    {
+      name: 'duration',
+      type: 'select',
+      required: true,
+      defaultValue: '60',
+      options: [
+        { label: '1 hour', value: '60' },
+        { label: '1 hour 30 minutes', value: '90' },
+      ],
+      admin: {
+        description: 'The duration of the court reservation.',
+      },
     },
     // Add new booking fields here.
 

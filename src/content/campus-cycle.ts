@@ -1,8 +1,8 @@
 // The facts of the example site. When you turn the starter into your own project, this file and the
 // seed are where the example content lives.
 //
-// Campus Cycle is a made-up bicycle repair service at a college. Every fact here comes from the
-// course's Campus Cycle fact sheet, so the site, the lessons and the exercises all tell the same story.
+// Rally Padel Club is a fictional padel venue. Every fact here supports the club's pages,
+// data model and learning exercises, so the site and project tell one consistent story.
 //
 // The seed (src/seed/seed.ts) copies these facts into the database ONCE per database: after its first
 // complete run it notes in the database that the example was added, and every later run, on each
@@ -21,9 +21,9 @@
 // `as const` makes every value here fixed: TypeScript then knows, for example, that the puncture
 // workshop's day is exactly 'Tuesday', not just "some text", and warns about a typo anywhere it is used.
 
-// The site's name: in the header, the footer and every browser tab ("<Page> · Campus Cycle", from
+// The site's name: in the header, the footer and every browser tab ("<Page> · Rally Padel Club", from
 // SITE_TITLE below). Change it here, once.
-export const SITE_NAME = 'Campus Cycle'
+export const SITE_NAME = 'Rally Padel Club'
 
 // The browser tab's title. The home page shows the name alone; every other page gives only its own part
 // (such as "Workshops") and Next.js adds " · " and the name after it, so a tab or a bookmark says both
@@ -33,100 +33,108 @@ export const SITE_TITLE = { default: SITE_NAME, template: `%s · ${SITE_NAME}` }
 export const CAMPUS_CYCLE = {
   // The place, the e-mail address and the pricing rule (below) go into the Site facts global
   // (src/globals/SiteFacts.ts): every page that shows them reads them from there.
-  place: 'Workshop B, Student Centre',
-  email: 'hello@campuscycle.example',
-  // Only the puncture workshop has a stated end time. The others have none on purpose: never make one
-  // up. The gear workshop must end by 15:00 (its latestEnd), because the Saturday repair clinic uses
-  // the same room from 15:00. That is a limit, not an end time.
+  place: 'Clubhouse 12, Watersportlaan, Gent',
+  email: 'bookings@rallypadel.example',
   workshops: [
     {
-      title: 'Repair a puncture',
-      slug: 'repair-a-puncture',
+      title: 'Padel basics',
+      slug: 'padel-basics',
       level: 'beginner',
       day: 'Tuesday',
       startTime: '18:30',
       endTime: '20:00',
-      price: 15,
-      topics: ['tyres-and-wheels', 'everyday-maintenance'],
+      courtSlug: 'indoor-court-1',
+      price: 18,
+      topics: ['technique', 'beginners'],
     },
     {
-      title: 'Adjust your brakes',
-      slug: 'adjust-your-brakes',
+      title: 'Doubles tactics',
+      slug: 'doubles-tactics',
       level: 'beginner',
       day: 'Saturday',
       startTime: '10:00',
-      price: 15,
-      topics: ['brakes-and-gears', 'everyday-maintenance'],
+      courtSlug: 'indoor-court-2',
+      price: 22,
+      topics: ['tactics', 'doubles'],
     },
     {
-      title: 'Service a gear system',
-      slug: 'service-a-gear-system',
+      title: 'Advanced volley',
+      slug: 'advanced-volley',
       level: 'intermediate',
       day: 'Saturday',
       startTime: '13:00',
       latestEnd: '15:00',
-      price: 25,
-      topics: ['brakes-and-gears'],
+      courtSlug: 'indoor-court-3',
+      price: 28,
+      topics: ['technique', 'advanced'],
     },
     {
-      title: 'True a wheel',
-      slug: 'true-a-wheel',
+      title: 'Match-play',
+      slug: 'match-play',
       level: 'intermediate',
       day: 'Thursday',
       startTime: '19:00',
-      price: 25,
-      topics: ['tyres-and-wheels'],
+      courtSlug: 'indoor-court-4',
+      price: 24,
+      topics: ['matches', 'doubles'],
     },
   ],
-  // Three topics that overlap: the puncture and brakes workshops each have two topics, so the site can
-  // show a many-to-many link from both sides.
+  // Several clinics share topics, so the model demonstrates a public many-to-many relation.
   topics: [
     {
-      name: 'Tyres and wheels',
-      slug: 'tyres-and-wheels',
-      description: 'Fix a flat tyre and get a buckled wheel running straight again.',
+      name: 'Technique',
+      slug: 'technique',
+      description: 'Improve your volleys, bandejas, defensive shots and consistency.',
     },
     {
-      name: 'Brakes and gears',
-      slug: 'brakes-and-gears',
-      description: 'Adjusting brakes and servicing gear systems.',
+      name: 'Doubles',
+      slug: 'doubles',
+      description: 'Learn court positioning and communication for doubles play.',
     },
     {
-      name: 'Everyday maintenance',
-      slug: 'everyday-maintenance',
-      description: 'Everyday jobs on your own bicycle: mending a puncture and adjusting your brakes.',
+      name: 'Beginners',
+      slug: 'beginners',
+      description: 'Friendly foundations for players discovering padel.',
+    },
+    {
+      name: 'Tactics',
+      slug: 'tactics',
+      description: 'Choose smarter shots, patterns and returns under pressure.',
+    },
+    {
+      name: 'Advanced',
+      slug: 'advanced',
+      description: 'Fast-paced drills for experienced and competitive players.',
+    },
+    {
+      name: 'Matches',
+      slug: 'matches',
+      description: 'Play points and matches with focused coaching.',
     },
   ],
-  // The Saturday repair clinic's price list. The fact sheet gives only each repair's name and price,
-  // so the seed leaves each repair's description empty: typing the price into it would keep a second
-  // copy that goes stale when an editor changes the price. An editor can add a description in /admin.
+  // The club's optional court extras and coaching prices.
   repairs: [
     {
-      name: 'Check',
-      price: 10,
+      name: 'Court booking',
+      price: 18,
     },
     {
-      name: 'Each small repair',
+      name: 'Additional equipment',
       price: 5,
     },
     {
-      name: 'Full service',
-      price: 45,
+      name: 'Private coaching',
+      price: 40,
     },
   ],
-  groupSize: 6,
-  pricingRule: 'Tools, a tutor and standard parts are included. Bring your own parts and pay EUR 5 less per bicycle.',
-  // The clinic is NOT in the seed: you add it yourself in /admin (a later exercise in the course asks
-  // you to add it), with its time slots. These are the agreed facts for it: Saturday 15:00 to 17:00,
-  // four 30-minute slots, two bicycles per slot.
-  // Nothing reads these; they are here so you type the same values in /admin.
+  groupSize: 4,
+  pricingRule: 'A court host and standard equipment are included. Players bring their own padel racket and trainers.',
+  // The court pages use these hours and generate their start times for each selected date.
   clinicDefaults: {
-    day: 'Saturday',
-    startTime: '15:00',
-    endTime: '17:00',
+    startTime: '08:00',
+    endTime: '22:00',
     slotMinutes: 30,
-    placesPerSlot: 2,
-    slotTimes: ['15:00', '15:30', '16:00', '16:30'],
+    placesPerSlot: 1,
   },
 } as const
 
@@ -136,7 +144,7 @@ export const CAMPUS_CYCLE = {
 export const MADE_UP_DATA_NOTICE = 'This is a practice project: use made-up details; no one will contact you.'
 
 // What the booking confirmation page shows after a booking was saved.
-export const BOOKING_CONFIRMATION = `Your booking is saved. ${MADE_UP_DATA_NOTICE}`
+export const BOOKING_CONFIRMATION = `Your padel court is saved. ${MADE_UP_DATA_NOTICE}`
 
 // The kinds of value above, for code that wants to name them, for example `(w: CampusCycleWorkshop)`.
 export type CampusCycleWorkshop = (typeof CAMPUS_CYCLE.workshops)[number]

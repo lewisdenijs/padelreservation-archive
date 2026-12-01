@@ -3,7 +3,8 @@ import { publicContent } from '../access'
 import { checkUniqueSlug, preventDependentDeletion } from '../lib/modelIntegrity'
 import { day, slug, startTime } from './fields'
 
-// The Saturday repair clinic: when and where it happens. Its bookable times are in Time Slots.
+// One padel court: its open hours and description. Date-specific start times are created when the
+// court's booking page is opened.
 export const Clinics: CollectionConfig = {
   slug: 'clinics',
   admin: {
